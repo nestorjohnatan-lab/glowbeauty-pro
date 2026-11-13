@@ -102,6 +102,8 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
             <div className="relative overflow-hidden rounded-2xl shadow-xl border border-[#D9CBB4] aspect-[4/5] bg-[#E4D8C4]">
               <img
                 src={
+                  profile.workspacePhotoUrl ||
+                  profile.salonPhotos?.[0]?.url ||
                   profile.coverUrl ||
                   'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=900&auto=format&fit=crop&q=80'
                 }
