@@ -34,18 +34,18 @@ const GALLERY_ITEMS = [
 
 export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookClick }) => {
   return (
-    <section id="galeria" className="py-24 bg-[#F4EFEB] border-t border-[#EAE3D9]">
+    <section id="galeria" className="py-24 bg-[#F2E9DA] border-t border-[#E4D8C4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#72202E] font-semibold block">
+            <span className="text-xs uppercase tracking-[0.25em] text-[#9A7222] font-semibold block">
               Galeria de Trabalhos
             </span>
-            <h2 className="text-3xl sm:text-5xl font-serif text-[#1F1E1D] uppercase leading-tight">
+            <h2 className="text-3xl sm:text-5xl font-serif text-[#11100E] uppercase leading-tight">
               Nosso trabalho
-              <span className="font-script-luxury text-4xl sm:text-6xl text-[#72202E] lowercase block mt-1">
+              <span className="font-script-luxury text-4xl sm:text-6xl text-[#9A7222] lowercase block mt-1">
                 resultados reais
               </span>
             </h2>
@@ -57,7 +57,7 @@ export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookCl
             </p>
             <button
               onClick={onBookClick}
-              className="px-6 py-2.5 bg-[#72202E] hover:bg-[#581520] text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+              className="px-6 py-2.5 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
             >
               Agendar Atendimento Online
             </button>
@@ -69,7 +69,7 @@ export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookCl
           {GALLERY_ITEMS.map((item, idx) => (
             <div
               key={idx}
-              className={`relative overflow-hidden group bg-[#EAE3D9] border border-[#E3DACF] shadow-sm hover:shadow-xl transition-all ${item.span}`}
+              className={`relative overflow-hidden group bg-[#E4D8C4] border border-[#D9CBB4] shadow-sm hover:shadow-xl transition-all ${item.span}`}
             >
               <img
                 src={item.imageUrl}
@@ -87,7 +87,7 @@ export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookCl
                     {item.title}
                   </h4>
                 </div>
-                <div className="p-2 rounded-full bg-white/20 backdrop-blur-md group-hover:bg-[#72202E] transition-colors">
+                <div className="p-2 rounded-full bg-white/20 backdrop-blur-md group-hover:bg-[#9A7222] transition-colors">
                   <ArrowUpRight className="w-4 h-4 text-white" />
                 </div>
               </div>

@@ -457,7 +457,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-[#1F1E1D] selection:bg-[#72202E] selection:text-white flex flex-col">
+    <div className="min-h-screen bg-[#FAF6EE] text-[#11100E] selection:bg-[#9A7222] selection:text-white flex flex-col">
       {/* 1. Full Editorial Website Experience */}
       <EditorialNavbar
         profile={profile}
@@ -501,26 +501,26 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
       {/* 2. Interactive Booking Modal (When in Steps 2, 3 or 4) */}
       {step > 1 && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
-          <div className="w-full max-w-xl bg-[#FBF9F5] border border-[#EAE3D9] rounded-2xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
+          <div className="w-full max-w-xl bg-[#FAF6EE] border border-[#E4D8C4] rounded-2xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]">
             {/* Modal Stepper Header */}
-            <div className="bg-white/95 border-b border-[#EAE3D9] px-5 py-3.5 flex items-center justify-between sticky top-0 z-20 backdrop-blur-md">
+            <div className="bg-white/95 border-b border-[#E4D8C4] px-5 py-3.5 flex items-center justify-between sticky top-0 z-20 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => setStep((prev) => (prev > 2 ? ((prev - 1) as any) : 1))}
-                className="p-1 rounded-lg text-[#5A524C] hover:text-[#1F1E1D] flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
+                className="p-1 rounded-lg text-[#5A524C] hover:text-[#11100E] flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>{step === 2 ? (lang === 'pt' ? 'Fechar' : 'Cerrar') : t.back}</span>
               </button>
 
               <div className="flex items-center gap-2">
-                <span className={`w-2.5 h-2.5 rounded-full ${step >= 2 ? 'bg-[#72202E]' : 'bg-[#D9D0C5]'}`} />
-                <span className={`w-2.5 h-2.5 rounded-full ${step >= 3 ? 'bg-[#72202E]' : 'bg-[#D9D0C5]'}`} />
-                <span className={`w-2.5 h-2.5 rounded-full ${step >= 4 ? 'bg-[#72202E]' : 'bg-[#D9D0C5]'}`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${step >= 2 ? 'bg-[#9A7222]' : 'bg-[#CCBA9E]'}`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${step >= 3 ? 'bg-[#9A7222]' : 'bg-[#CCBA9E]'}`} />
+                <span className={`w-2.5 h-2.5 rounded-full ${step >= 4 ? 'bg-[#9A7222]' : 'bg-[#CCBA9E]'}`} />
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-serif font-bold text-[#72202E] uppercase tracking-wider hidden sm:inline">
+                <span className="text-xs font-serif font-bold text-[#9A7222] uppercase tracking-wider hidden sm:inline">
                   {step === 2 ? t.dateStep : step === 3 ? t.infoStep : (lang === 'pt' ? 'Confirmado' : 'Confirmado')}
                 </span>
                 <button
@@ -533,7 +533,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                       setBookedAppointment(null);
                     }
                   }}
-                  className="p-1.5 rounded-full text-[#7A7169] hover:text-[#1F1E1D] hover:bg-[#F4EFEB] transition-colors"
+                  className="p-1.5 rounded-full text-[#7A7169] hover:text-[#11100E] hover:bg-[#F2E9DA] transition-colors"
                   title={lang === 'pt' ? 'Fechar' : 'Cerrar'}
                 >
                   <X className="w-5 h-5" />
@@ -564,7 +564,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                     {selectedService.name}
                   </span>
                   <span className="text-[11px] text-zinc-500 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-[#72202E]" />
+                    <Clock className="w-3 h-3 text-[#9A7222]" />
                     {selectedService.durationMinutes} min • {formatPrice(selectedService.price, profile.currency, lang)}
                   </span>
                 </div>
@@ -572,7 +572,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
               <button
                 onClick={() => setStep(1)}
-                className="text-xs text-[#72202E] hover:underline shrink-0 font-bold"
+                className="text-xs text-[#9A7222] hover:underline shrink-0 font-bold"
               >
                 Trocar
               </button>
@@ -580,8 +580,8 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
             {/* Date Picker Header */}
             <div>
-              <h2 className="text-sm font-serif font-bold text-[#1F1E1D] flex items-center gap-2 mb-1">
-                <Calendar className="w-4 h-4 text-[#72202E]" />
+              <h2 className="text-sm font-serif font-bold text-[#11100E] flex items-center gap-2 mb-1">
+                <Calendar className="w-4 h-4 text-[#9A7222]" />
                 <span>{t.selectDateTime}</span>
               </h2>
               <p className="text-xs text-[#7A7169]">
@@ -611,10 +611,10 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                     }}
                     className={`min-w-[64px] p-2.5 rounded-xl border text-center transition-all flex flex-col items-center gap-1 shrink-0 ${
                       !item.isWorkingDay
-                        ? 'opacity-60 border-[#EAE3D9] bg-[#F4EFEB] text-[#A89E94] hover:border-[#D9D0C5]'
+                        ? 'opacity-60 border-[#E4D8C4] bg-[#F2E9DA] text-[#A89E94] hover:border-[#CCBA9E]'
                         : isSelected
-                        ? 'bg-[#72202E] border-[#72202E] text-white font-bold shadow-md scale-105'
-                        : 'bg-white border-[#EAE3D9] text-[#1F1E1D] hover:border-[#72202E]'
+                        ? 'bg-[#9A7222] border-[#9A7222] text-white font-bold shadow-md scale-105'
+                        : 'bg-white border-[#E4D8C4] text-[#11100E] hover:border-[#9A7222]'
                     }`}
                   >
                     <span className="text-[10px] uppercase font-bold tracking-wider">
@@ -627,7 +627,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                       {item.monthName}
                     </span>
                     {!item.isWorkingDay && (
-                      <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-[#EAE3D9] text-[#7A7169] uppercase mt-0.5">
+                      <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-[#E4D8C4] text-[#7A7169] uppercase mt-0.5">
                         {lang === 'pt' ? 'Fechado' : 'Cerrado'}
                       </span>
                     )}
@@ -638,12 +638,12 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
             {/* Closed Date Interaction Alert Notice */}
             {closedDateNotice && (
-              <div className="bg-[#72202E]/10 border border-[#72202E]/30 text-[#72202E] px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 shadow-xs">
+              <div className="bg-[#9A7222]/10 border border-[#9A7222]/30 text-[#9A7222] px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 shadow-xs">
                 <span>{closedDateNotice}</span>
                 <button
                   type="button"
                   onClick={() => setClosedDateNotice(null)}
-                  className="text-[#72202E] font-bold px-1 hover:text-[#581520]"
+                  className="text-[#9A7222] font-bold px-1 hover:text-[#7D5B18]"
                 >
                   ✕
                 </button>
@@ -658,23 +658,23 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                 <div
                   className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-xs ${
                     daySchedule.isOpen
-                      ? 'bg-[#F4EFEB] border-[#E3DACF] text-[#1F1E1D]'
+                      ? 'bg-[#F2E9DA] border-[#D9CBB4] text-[#11100E]'
                       : 'bg-zinc-100 border-zinc-200 text-zinc-600'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-[#72202E] shrink-0" />
+                    <Clock className="w-4 h-4 text-[#9A7222] shrink-0" />
                     <div>
-                      <span className="font-bold text-[#1F1E1D] block">
+                      <span className="font-bold text-[#11100E] block">
                         {formatFriendlyDate(selectedDate, lang)}
                       </span>
                       <span className="text-[11px] text-[#7A7169]">
                         {daySchedule.isOpen ? (
                           <>
                             {lang === 'pt' ? 'Atendimento das' : 'Atención de'}{' '}
-                            <strong className="text-[#1F1E1D] font-semibold">{daySchedule.openTime}</strong>{' '}
+                            <strong className="text-[#11100E] font-semibold">{daySchedule.openTime}</strong>{' '}
                             {lang === 'pt' ? 'às' : 'a'}{' '}
-                            <strong className="text-[#1F1E1D] font-semibold">{daySchedule.closeTime}</strong>
+                            <strong className="text-[#11100E] font-semibold">{daySchedule.closeTime}</strong>
                             {daySchedule.hasBreak && (
                               <span className="text-[#7A7169] ml-1">
                                 • {lang === 'pt' ? 'Intervalo de Almoço' : 'Pausa'}: {daySchedule.breakStart} - {daySchedule.breakEnd}
@@ -691,7 +691,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowScheduleModal(true)}
-                    className="text-[11px] text-[#72202E] hover:text-[#581520] font-bold shrink-0 hover:underline"
+                    className="text-[11px] text-[#9A7222] hover:text-[#7D5B18] font-bold shrink-0 hover:underline"
                   >
                     {lang === 'pt' ? 'Ver Horários da Semana' : 'Ver Horario Semanal'} →
                   </button>
@@ -701,14 +701,14 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
             {/* Time Slots */}
             <div className="space-y-2.5">
-              <span className="text-xs font-semibold text-[#1F1E1D] block">
+              <span className="text-xs font-semibold text-[#11100E] block">
                 {t.selectSlotPrompt}
               </span>
 
               {availableTimeSlots.length === 0 ? (
-                <div className="bg-white border border-[#EAE3D9] rounded-xl p-6 text-center text-[#7A7169] text-xs shadow-xs space-y-1">
-                  <Clock className="w-6 h-6 text-[#72202E]/70 mx-auto mb-1" />
-                  <span className="font-bold text-[#1F1E1D] block text-sm">
+                <div className="bg-white border border-[#E4D8C4] rounded-xl p-6 text-center text-[#7A7169] text-xs shadow-xs space-y-1">
+                  <Clock className="w-6 h-6 text-[#9A7222]/70 mx-auto mb-1" />
+                  <span className="font-bold text-[#11100E] block text-sm">
                     {(() => {
                       const dateObj = new Date(selectedDate + 'T00:00:00');
                       const sched = getDaySchedule(dateObj.getDay());
@@ -737,8 +737,8 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                         onClick={() => setSelectedTime(time)}
                         className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all border ${
                           isSelected
-                            ? 'bg-[#72202E] border-[#72202E] text-white font-bold shadow-sm scale-102'
-                            : 'bg-white border-[#EAE3D9] text-[#1F1E1D] hover:border-[#72202E]'
+                            ? 'bg-[#9A7222] border-[#9A7222] text-white font-bold shadow-sm scale-102'
+                            : 'bg-white border-[#E4D8C4] text-[#11100E] hover:border-[#9A7222]'
                         }`}
                       >
                         {time}h
@@ -750,11 +750,11 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
             </div>
 
             {/* Advance Button */}
-            <div className="pt-4 border-t border-[#EAE3D9]">
+            <div className="pt-4 border-t border-[#E4D8C4]">
               <button
                 disabled={!selectedTime}
                 onClick={() => setStep(3)}
-                className="w-full py-3.5 rounded-none bg-[#72202E] hover:bg-[#581520] disabled:opacity-30 text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+                className="w-full py-3.5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] disabled:opacity-30 text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 <span>{t.continue}</span>
                 <ChevronRight className="w-4 h-4" />
@@ -769,8 +769,8 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
         {step === 3 && selectedService && (
           <form onSubmit={handleConfirmBooking} className="p-5 space-y-5 flex-1">
             <div>
-              <h2 className="text-base font-serif font-bold text-[#1F1E1D] flex items-center gap-2 mb-1">
-                <Sparkles className="w-4 h-4 text-[#72202E]" />
+              <h2 className="text-base font-serif font-bold text-[#11100E] flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-[#9A7222]" />
                 <span>{t.fillYourData}</span>
               </h2>
               <p className="text-xs text-[#7A7169]">
@@ -779,20 +779,20 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
             </div>
 
             {/* Booking Summary Box */}
-            <div className="bg-white border border-[#EAE3D9] rounded-xl p-3.5 space-y-2 text-xs shadow-xs">
-              <div className="flex items-center justify-between text-[#1F1E1D] font-semibold">
+            <div className="bg-white border border-[#E4D8C4] rounded-xl p-3.5 space-y-2 text-xs shadow-xs">
+              <div className="flex items-center justify-between text-[#11100E] font-semibold">
                 <span className="font-serif text-sm">{selectedService.name}</span>
-                <span className="text-[#72202E] font-bold font-serif text-sm">
+                <span className="text-[#9A7222] font-bold font-serif text-sm">
                   {formatPrice(selectedService.price, profile.currency, lang)}
                 </span>
               </div>
               <div className="flex items-center gap-3 text-[#7A7169] text-[11px]">
                 <span className="flex items-center gap-1 font-medium">
-                  <Calendar className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Calendar className="w-3.5 h-3.5 text-[#9A7222]" />
                   {formatFriendlyDate(selectedDate, lang)}
                 </span>
                 <span className="flex items-center gap-1 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Clock className="w-3.5 h-3.5 text-[#9A7222]" />
                   {selectedTime}h
                 </span>
               </div>
@@ -801,7 +801,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
             {/* Inputs */}
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#1F1E1D] mb-1">
+                <label className="block text-xs font-semibold text-[#11100E] mb-1">
                   {t.yourFullName} *
                 </label>
                 <input
@@ -810,12 +810,12 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   placeholder={t.namePlaceholder}
-                  className="w-full bg-white border border-[#D9D0C5] rounded-xl px-3.5 py-3 text-sm text-[#1F1E1D] focus:outline-none focus:border-[#72202E] focus:ring-1 focus:ring-[#72202E]"
+                  className="w-full bg-white border border-[#CCBA9E] rounded-xl px-3.5 py-3 text-sm text-[#11100E] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F1E1D] mb-1 flex items-center gap-1.5">
+                <label className="block text-xs font-semibold text-[#11100E] mb-1 flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5 text-[#128C7E]" />
                   <span>{t.whatsappNumber} *</span>
                 </label>
@@ -823,7 +823,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   <select
                     value={countryDial}
                     onChange={(e) => setCountryDial(e.target.value)}
-                    className="bg-white border border-[#D9D0C5] rounded-xl px-2.5 py-3 text-xs text-[#1F1E1D] focus:outline-none"
+                    className="bg-white border border-[#CCBA9E] rounded-xl px-2.5 py-3 text-xs text-[#11100E] focus:outline-none"
                   >
                     {DIAL_CODES.map((dc) => (
                       <option key={dc.code} value={dc.dial}>
@@ -837,7 +837,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                     value={phoneRaw}
                     onChange={(e) => setPhoneRaw(e.target.value)}
                     placeholder={countryDial === '55' ? '(11) 98765-4321' : 'Número celular'}
-                    className="flex-1 bg-white border border-[#D9D0C5] rounded-xl px-3.5 py-3 text-sm text-[#1F1E1D] focus:outline-none focus:border-[#72202E] focus:ring-1 focus:ring-[#72202E]"
+                    className="flex-1 bg-white border border-[#CCBA9E] rounded-xl px-3.5 py-3 text-sm text-[#11100E] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                   />
                 </div>
                 <span className="text-[10px] text-[#7A7169] mt-1 block">
@@ -848,7 +848,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#1F1E1D] mb-1">
+                <label className="block text-xs font-semibold text-[#11100E] mb-1">
                   {t.notesLabel}
                 </label>
                 <textarea
@@ -856,19 +856,19 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   value={clientNotes}
                   onChange={(e) => setClientNotes(e.target.value)}
                   placeholder={t.notesPlaceholder}
-                  className="w-full bg-white border border-[#D9D0C5] rounded-xl p-3 text-xs text-[#1F1E1D] focus:outline-none focus:border-[#72202E] focus:ring-1 focus:ring-[#72202E]"
+                  className="w-full bg-white border border-[#CCBA9E] rounded-xl p-3 text-xs text-[#11100E] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                 />
               </div>
 
               {/* PIX / SIGNAL ALERT BANNER (Luxury styling) */}
               {profile.pixKey && (
-                <div className="bg-[#F4EFEB] border border-[#E3DACF] rounded-xl p-3.5 space-y-2">
+                <div className="bg-[#F2E9DA] border border-[#D9CBB4] rounded-xl p-3.5 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#72202E] flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#C4A480]" />
+                    <span className="text-xs font-bold text-[#9A7222] flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#C9A24D]" />
                       <span>{t.pixSinalAlert}</span>
                     </span>
-                    <span className="text-xs font-bold text-white bg-[#72202E] px-2.5 py-0.5 rounded-full shadow-xs">
+                    <span className="text-xs font-bold text-white bg-[#9A7222] px-2.5 py-0.5 rounded-full shadow-xs">
                       Sinal: R$ {profile.depositFixedAmount || 30},00
                     </span>
                   </div>
@@ -879,14 +879,14 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                       : 'Puedes transferir el anticipo para apartar tu cita.'}
                   </p>
 
-                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#EAE3D9] text-xs shadow-xs">
-                    <span className="font-mono text-[#1F1E1D] font-semibold truncate select-all mr-2">
+                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E4D8C4] text-xs shadow-xs">
+                    <span className="font-mono text-[#11100E] font-semibold truncate select-all mr-2">
                       {profile.pixKey}
                     </span>
                     <button
                       type="button"
                       onClick={handleCopyPixKey}
-                      className="px-2.5 py-1 rounded bg-[#72202E] hover:bg-[#581520] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors"
+                      className="px-2.5 py-1 rounded bg-[#9A7222] hover:bg-[#7D5B18] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 transition-colors"
                     >
                       {pixCopied ? <Check className="w-3 h-3 stroke-[3]" /> : <Copy className="w-3 h-3" />}
                       <span>{pixCopied ? t.pixCopied : t.pixCopyBtn}</span>
@@ -901,7 +901,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || !clientName.trim() || !phoneRaw.trim()}
-                className="w-full py-3.5 rounded-none bg-[#72202E] hover:bg-[#581520] disabled:opacity-30 text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+                className="w-full py-3.5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] disabled:opacity-30 text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
               >
                 {isSubmitting ? (
                   <span>Registrando...</span>
@@ -922,12 +922,12 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
         {step === 4 && bookedAppointment && selectedService && (
           <div className="p-6 space-y-6 text-center flex-1 flex flex-col justify-center items-center animate-fade-in">
             {/* Elegant Success Badge */}
-            <div className="w-20 h-20 rounded-full bg-[#72202E]/10 border-2 border-[#72202E] flex items-center justify-center text-[#72202E] mx-auto shadow-sm">
+            <div className="w-20 h-20 rounded-full bg-[#9A7222]/10 border-2 border-[#9A7222] flex items-center justify-center text-[#9A7222] mx-auto shadow-sm">
               <Check className="w-10 h-10 stroke-[2.5]" />
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-2xl font-serif font-bold text-[#1F1E1D]">
+              <h2 className="text-2xl font-serif font-bold text-[#11100E]">
                 {t.confirmedTitle}
               </h2>
               <p className="text-xs text-[#5A524C] max-w-sm mx-auto leading-relaxed">
@@ -936,17 +936,17 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
             </div>
 
             {/* Ticket Card Summary */}
-            <div className="w-full bg-white border border-[#EAE3D9] rounded-2xl p-4 text-left space-y-3 shadow-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#EAE3D9]">
-                <span className="text-xs font-serif font-bold text-[#72202E]">
+            <div className="w-full bg-white border border-[#E4D8C4] rounded-2xl p-4 text-left space-y-3 shadow-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E4D8C4]">
+                <span className="text-xs font-serif font-bold text-[#9A7222]">
                   {selectedService.name}
                 </span>
-                <span className="text-xs font-bold text-[#1F1E1D]">
+                <span className="text-xs font-bold text-[#11100E]">
                   {formatPrice(selectedService.price, profile.currency, lang)}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-xs text-[#1F1E1D]">
+              <div className="grid grid-cols-2 gap-2 text-xs text-[#11100E]">
                 <div>
                   <span className="text-[10px] text-[#7A7169] block uppercase font-medium">Data</span>
                   <span className="font-semibold">{formatFriendlyDate(bookedAppointment.date, lang)}</span>
@@ -968,19 +968,19 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
             {/* Payment Details Box for Client */}
             {(profile.bankPaymentDetails?.enabled ?? true) && (profile.bankPaymentDetails?.pixKey || profile.pixKey || profile.bankPaymentDetails?.bankName) && (
-              <div className="w-full bg-[#F4EFEB] border border-[#E3DACF] rounded-2xl p-4 text-left space-y-2.5 text-xs shadow-xs">
+              <div className="w-full bg-[#F2E9DA] border border-[#D9CBB4] rounded-2xl p-4 text-left space-y-2.5 text-xs shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#72202E] flex items-center gap-1.5">
-                    <CreditCard className="w-4 h-4 text-[#72202E]" />
+                  <span className="font-bold text-[#9A7222] flex items-center gap-1.5">
+                    <CreditCard className="w-4 h-4 text-[#9A7222]" />
                     <span>{lang === 'pt' ? 'Dados para Pagamento do Sinal' : 'Datos para Pago del Anticipo'}</span>
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#72202E] text-white">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9A7222] text-white">
                     Sinal: {formatPrice(profile.bankPaymentDetails?.depositAmount || profile.depositFixedAmount || 30, profile.currency, lang)}
                   </span>
                 </div>
 
                 {(profile.bankPaymentDetails?.pixKey || profile.pixKey) && (
-                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#EAE3D9] shadow-2xs">
+                  <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-[#E4D8C4] shadow-2xs">
                     <span className="font-mono text-zinc-900 font-semibold truncate mr-2 select-all text-xs">
                       PIX ({profile.bankPaymentDetails?.pixKeyType || profile.pixType || 'Chave'}): {profile.bankPaymentDetails?.pixKey || profile.pixKey}
                     </span>
@@ -991,7 +991,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                         setPixCopied(true);
                         setTimeout(() => setPixCopied(false), 2000);
                       }}
-                      className="px-2.5 py-1 rounded bg-[#72202E] hover:bg-[#581520] text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition-colors"
+                      className="px-2.5 py-1 rounded bg-[#9A7222] hover:bg-[#7D5B18] text-white text-[10px] font-bold flex items-center gap-1 shrink-0 transition-colors"
                     >
                       {pixCopied ? <Check className="w-3 h-3 stroke-[3]" /> : <Copy className="w-3 h-3" />}
                       <span>{pixCopied ? t.pixCopied : t.pixCopyBtn}</span>
@@ -1000,9 +1000,9 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                 )}
 
                 {profile.bankPaymentDetails?.bankName && (
-                  <div className="text-[11px] text-zinc-700 space-y-1 bg-white/80 p-2.5 rounded-lg border border-[#EAE3D9]">
+                  <div className="text-[11px] text-zinc-700 space-y-1 bg-white/80 p-2.5 rounded-lg border border-[#E4D8C4]">
                     <p className="font-semibold text-zinc-900 flex items-center gap-1">
-                      <Building className="w-3.5 h-3.5 text-[#72202E]" />
+                      <Building className="w-3.5 h-3.5 text-[#9A7222]" />
                       <span>{profile.bankPaymentDetails.bankName}</span>
                     </p>
                     {profile.bankPaymentDetails.accountNumber && (
@@ -1034,25 +1034,25 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
               <button
                 onClick={() => downloadIcsCalendar(bookedAppointment, profile)}
-                className="w-full py-3 rounded-none bg-white hover:bg-[#F4EFEB] text-[#1F1E1D] text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 border border-[#EAE3D9] transition-colors"
+                className="w-full py-3 rounded-none bg-white hover:bg-[#F2E9DA] text-[#11100E] text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 border border-[#E4D8C4] transition-colors"
               >
-                <CalendarPlus className="w-4 h-4 text-[#72202E]" />
+                <CalendarPlus className="w-4 h-4 text-[#9A7222]" />
                 <span>{t.saveToCalendar}</span>
               </button>
 
               {/* Referral & Share with Friends Box */}
-              <div className="w-full bg-[#F4EFEB] border border-[#E3DACF] rounded-2xl p-4 text-left space-y-2.5 shadow-2xs">
+              <div className="w-full bg-[#F2E9DA] border border-[#D9CBB4] rounded-2xl p-4 text-left space-y-2.5 shadow-2xs">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#1F1E1D]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#C4A480]" />
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#11100E]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C9A24D]" />
                     <span>{lang === 'pt' ? 'Indique para uma amiga:' : 'Recomienda a una amiga:'}</span>
                   </div>
                   <button
                     type="button"
                     onClick={handleSharePortalLink}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#D9D0C5] hover:bg-[#F4EFEB] text-[#72202E] text-[10px] font-bold flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-white border border-[#CCBA9E] hover:bg-[#F2E9DA] text-[#9A7222] text-[10px] font-bold flex items-center gap-1"
                   >
-                    {copiedPortalLink ? <Check className="w-3 h-3 text-emerald-600 stroke-[3]" /> : <Copy className="w-3 h-3 text-[#72202E]" />}
+                    {copiedPortalLink ? <Check className="w-3 h-3 text-emerald-600 stroke-[3]" /> : <Copy className="w-3 h-3 text-[#9A7222]" />}
                     <span>{copiedPortalLink ? (lang === 'pt' ? 'Copiado!' : '¡Copiado!') : (lang === 'pt' ? 'Copiar Link' : 'Copiar Enlace')}</span>
                   </button>
                 </div>
@@ -1080,7 +1080,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   setSelectedTime('');
                   setBookedAppointment(null);
                 }}
-                className="text-xs text-[#7A7169] hover:text-[#1F1E1D] pt-2 block mx-auto underline font-medium"
+                className="text-xs text-[#7A7169] hover:text-[#11100E] pt-2 block mx-auto underline font-medium"
               >
                 {lang === 'pt' ? 'Fazer outro agendamento' : 'Realizar otra reserva'}
               </button>
@@ -1118,14 +1118,14 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
 
               <div className="p-5 space-y-4">
                 <div>
-                  <span className="text-[10px] font-bold uppercase text-[#72202E] tracking-wider">
+                  <span className="text-[10px] font-bold uppercase text-[#9A7222] tracking-wider">
                     {getCategoryLabel(detailModalService.category, lang)}
                   </span>
                   <h3 className="text-lg font-bold text-zinc-950 font-serif">
                     {detailModalService.name}
                   </h3>
                   <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1">
-                    <span className="text-[#72202E] font-bold text-sm">
+                    <span className="text-[#9A7222] font-bold text-sm">
                       {formatPrice(detailModalService.price, profile.currency, lang)}
                     </span>
                     <span>•</span>
@@ -1141,8 +1141,8 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                 </p>
 
                 {detailModalService.suggestedMaintenanceDays && (
-                  <div className="bg-[#F4EFEB] border border-[#E3DACF] rounded-xl p-3 text-xs text-[#1F1E1D] flex items-start gap-2">
-                    <RotateCw className="w-4 h-4 text-[#72202E] mt-0.5 shrink-0" />
+                  <div className="bg-[#F2E9DA] border border-[#D9CBB4] rounded-xl p-3 text-xs text-[#11100E] flex items-start gap-2">
+                    <RotateCw className="w-4 h-4 text-[#9A7222] mt-0.5 shrink-0" />
                     <div>
                       <span className="font-bold block">
                         {t.maintenanceEvery} {detailModalService.suggestedMaintenanceDays} {t.days}
@@ -1183,7 +1183,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                     handleSelectService(detailModalService);
                     setDetailModalService(null);
                   }}
-                  className="w-full py-3.5 rounded-none bg-[#72202E] hover:bg-[#581520] text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-colors"
+                  className="w-full py-3.5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-md transition-colors"
                 >
                   {t.chooseService}
                 </button>
@@ -1206,7 +1206,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                     className="flex-1 h-1 rounded-full bg-white/30 overflow-hidden"
                   >
                     <div
-                      className={`h-full bg-[#72202E] transition-all duration-300 ${
+                      className={`h-full bg-[#9A7222] transition-all duration-300 ${
                         idx === activeStoryIndex
                           ? 'w-full'
                           : idx < activeStoryIndex
@@ -1224,7 +1224,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                   <img
                     src={profile.avatarUrl}
                     alt={profile.name}
-                    className="w-8 h-8 rounded-full border border-[#72202E] object-cover"
+                    className="w-8 h-8 rounded-full border border-[#9A7222] object-cover"
                   />
                   <div>
                     <span className="text-xs font-semibold block leading-tight">
@@ -1291,7 +1291,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                       const cat = document.getElementById('catalog-section');
                       cat?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="flex-1 py-2.5 rounded-none bg-[#72202E] hover:bg-[#581520] text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-lg flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-2.5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] text-white font-semibold uppercase tracking-[0.18em] text-xs shadow-lg flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{t.bookAppointmentBtn}</span>
@@ -1316,15 +1316,15 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
         {/* ------------------------------------------------------------- */}
         {showScheduleModal && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white border border-[#EAE3D9] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+            <div className="bg-white border border-[#E4D8C4] rounded-2xl w-full max-w-sm max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
               {/* Header */}
-              <div className="p-4 border-b border-[#EAE3D9] flex items-center justify-between bg-[#F4EFEB]">
+              <div className="p-4 border-b border-[#E4D8C4] flex items-center justify-between bg-[#F2E9DA]">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-white border border-[#E3DACF] flex items-center justify-center text-[#72202E]">
-                    <Clock className="w-4 h-4 text-[#72202E]" />
+                  <div className="w-8 h-8 rounded-xl bg-white border border-[#D9CBB4] flex items-center justify-center text-[#9A7222]">
+                    <Clock className="w-4 h-4 text-[#9A7222]" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#1F1E1D] font-serif">
+                    <h3 className="text-sm font-bold text-[#11100E] font-serif">
                       {t.viewWeeklyScheduleModal}
                     </h3>
                     <p className="text-[11px] text-[#7A7169] truncate max-w-[200px]">
@@ -1336,7 +1336,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowScheduleModal(false)}
-                  className="p-1.5 rounded-full hover:bg-[#EAE3D9] text-[#7A7169] transition-colors"
+                  className="p-1.5 rounded-full hover:bg-[#E4D8C4] text-[#7A7169] transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1366,7 +1366,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                       <div className="flex items-center gap-1.5">
                         <span className="text-zinc-900">{d.name}</span>
                         {isToday && (
-                          <span className="px-1.5 py-0.2 rounded-full bg-[#72202E] text-white text-[9px] font-bold">
+                          <span className="px-1.5 py-0.2 rounded-full bg-[#9A7222] text-white text-[9px] font-bold">
                             {t.today}
                           </span>
                         )}

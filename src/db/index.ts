@@ -76,6 +76,9 @@ export function getDb(): DatabaseSync {
         data TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
+
+      CREATE INDEX IF NOT EXISTS idx_appointments_date_status ON appointments(date, status);
+      CREATE INDEX IF NOT EXISTS idx_technical_notes_phone ON client_technical_notes(client_phone);
     `);
     global._sqliteDb = db;
   }

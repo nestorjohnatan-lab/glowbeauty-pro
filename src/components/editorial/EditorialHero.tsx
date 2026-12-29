@@ -16,25 +16,25 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
           {/* Left Column: Editorial Typography & Call to Action */}
           <div className="lg:col-span-7 space-y-8 z-10">
             {/* Tag / Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F4EFEB] border border-[#E3DACF] text-[#72202E] text-xs uppercase tracking-[0.2em] font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-[#C4A480]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F2E9DA] border border-[#D9CBB4] text-[#9A7222] text-xs uppercase tracking-[0.2em] font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-[#C9A24D]" />
               <span>Estúdio Exclusivo de Beleza & Olhar</span>
             </div>
 
             {/* Main Editorial Headline */}
             <div className="space-y-1">
-              <h1 className="text-4xl sm:text-6xl xl:text-7xl font-serif font-medium tracking-tight text-[#1F1E1D] uppercase leading-[1.05]">
+              <h1 className="text-4xl sm:text-6xl xl:text-7xl font-serif font-medium tracking-tight text-[#11100E] uppercase leading-[1.05]">
                 Enhance your
               </h1>
-              <p className="font-script-luxury text-5xl sm:text-7xl xl:text-8xl text-[#72202E] leading-none pt-2 -ml-1">
+              <p className="font-script-luxury text-5xl sm:text-7xl xl:text-8xl text-[#9A7222] leading-none pt-2 -ml-1">
                 natural beauty
               </p>
             </div>
 
             {/* Metrics / Social Proof */}
-            <div className="grid grid-cols-2 gap-6 pt-2 max-w-md border-y border-[#EAE3D9] py-4">
+            <div className="grid grid-cols-2 gap-6 pt-2 max-w-md border-y border-[#E4D8C4] py-4">
               <div>
-                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#1F1E1D]">
+                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E]">
                   2+ anos
                 </span>
                 <span className="text-xs text-[#7A7169] tracking-wide">
@@ -42,7 +42,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
                 </span>
               </div>
               <div>
-                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#1F1E1D]">
+                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E]">
                   275+ clientes
                 </span>
                 <span className="text-xs text-[#7A7169] tracking-wide">
@@ -60,7 +60,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   onClick={onBookClick}
-                  className="px-8 py-4 bg-[#72202E] hover:bg-[#581520] text-white text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-lg active:scale-[0.98] flex items-center gap-3"
+                  className="px-8 py-4 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-lg active:scale-[0.98] flex items-center gap-3"
                 >
                   <span>Agendar Horário</span>
                   <ArrowRight className="w-4 h-4" />
@@ -68,7 +68,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
 
                 <a
                   href="#servicios"
-                  className="px-6 py-4 border border-[#1F1E1D]/20 hover:border-[#72202E] hover:text-[#72202E] text-[#1F1E1D] text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] transition-colors"
+                  className="px-6 py-4 border border-[#11100E]/20 hover:border-[#9A7222] hover:text-[#9A7222] text-[#11100E] text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] transition-colors"
                 >
                   Conhecer Serviços
                 </a>
@@ -81,10 +81,10 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
             <div className="relative w-full max-w-md sm:max-w-lg">
               
               {/* Background Decorative Arch */}
-              <div className="absolute -inset-4 bg-gradient-to-tr from-[#EFE8DD] to-[#FBF9F5] rounded-t-full -z-10 border border-[#E3DACF]" />
+              <div className="absolute -inset-4 bg-gradient-to-tr from-[#EAE0CE] to-[#FAF6EE] rounded-t-full -z-10 border border-[#D9CBB4]" />
 
               {/* Main Image */}
-              <div className="overflow-hidden rounded-t-[140px] rounded-b-2xl shadow-2xl border-4 border-[#FBF9F5] bg-[#EAE3D9] aspect-[3/4]">
+              <div className="overflow-hidden rounded-t-[140px] rounded-b-2xl shadow-2xl border-4 border-[#FAF6EE] bg-[#E4D8C4] aspect-[3/4]">
                 <img
                   src="/assets/brand/vanessa_barazarte_hero.jpg"
                   alt={profile.name || 'Master Beauty Specialist'}
@@ -101,10 +101,10 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
               <div className="absolute -bottom-6 -left-4 sm:-left-8 right-4 sm:right-6 bg-white/85 backdrop-blur-md border border-white/70 p-4 sm:p-5 rounded-xl shadow-xl space-y-2">
                 <div className="flex items-center gap-2">
                   <div className="flex -space-x-2 overflow-hidden">
-                    <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#72202E] text-white flex items-center justify-center text-[10px] font-bold">
+                    <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#9A7222] text-white flex items-center justify-center text-[10px] font-bold">
                       VB
                     </span>
-                    <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#C4A480] text-white flex items-center justify-center text-[10px] font-bold">
+                    <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#C9A24D] text-white flex items-center justify-center text-[10px] font-bold">
                       ✨
                     </span>
                   </div>
@@ -115,7 +115,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
                   </div>
                 </div>
 
-                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#1F1E1D] leading-snug">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] text-[#11100E] leading-snug">
                   Procedimentos exclusivos de beleza com produtos premium e resultados impecáveis.
                 </p>
               </div>

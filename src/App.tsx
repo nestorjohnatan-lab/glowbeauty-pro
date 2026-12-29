@@ -501,7 +501,7 @@ export default function App() {
         />
       ) : (
         /* PRO MANAGEMENT DASHBOARD (Protected by Auth) */
-        <div className="min-h-screen flex flex-col bg-[#FBF9F5] text-[#1F1E1D] selection:bg-[#72202E] selection:text-white">
+        <div className="min-h-screen flex flex-col bg-[#FAF6EE] text-[#11100E] selection:bg-[#9A7222] selection:text-white">
           <ProHeader
             profile={profile}
             todayCount={todayCount}

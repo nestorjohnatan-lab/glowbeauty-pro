@@ -8,8 +8,8 @@
   }
 
   body {
-    background-color: #FBF9F5;
-    color: #1F1E1D;
+    background-color: #FAF6EE;
+    color: #11100E;
     font-family: 'Plus Jakarta Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -31,12 +31,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4EFEB;
+  background: #F2E9DA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C4A480;
+  background: #C9A24D;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #72202E;
+  background: #9A7222;
 }

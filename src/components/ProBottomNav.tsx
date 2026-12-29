@@ -46,7 +46,7 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
   ];
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-md border-t border-[#EAE3D9] pb-safe shadow-lg">
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[#E4D8C4] pb-safe shadow-lg">
       <div className="max-w-md md:max-w-xl mx-auto flex items-center justify-around h-16 px-1">
         {NAV_ITEMS.map((item) => {
           const isActive = currentTab === item.id;
@@ -55,26 +55,26 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
               key={item.id}
               onClick={() => onSelectTab(item.id)}
               className={`flex-1 flex flex-col items-center justify-center h-full min-w-[56px] relative transition-colors ${
-                isActive ? 'text-[#72202E]' : 'text-[#7A7169] hover:text-[#1F1E1D]'
+                isActive ? 'text-[#9A7222]' : 'text-[#7A7169] hover:text-[#11100E]'
               }`}
             >
               <div className="relative">
                 {item.icon}
                 {item.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#72202E] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#9A7222] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {item.badge}
                   </span>
                 )}
               </div>
               <span
                 className={`text-[10px] mt-1 font-medium truncate max-w-[64px] ${
-                  isActive ? 'text-[#72202E] font-bold' : 'text-[#7A7169]'
+                  isActive ? 'text-[#9A7222] font-bold' : 'text-[#7A7169]'
                 }`}
               >
                 {item.label}
               </span>
               {isActive && (
-                <span className="absolute bottom-1 w-6 h-0.5 bg-[#72202E] rounded-full" />
+                <span className="absolute bottom-1 w-6 h-0.5 bg-[#9A7222] rounded-full" />
               )}
             </button>
           );

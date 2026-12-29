@@ -45,18 +45,18 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
   };
 
   return (
-    <section id="servicios" className="py-20 bg-[#F4EFEB] border-t border-[#EAE3D9]">
+    <section id="servicios" className="py-20 bg-[#F2E9DA] border-t border-[#E4D8C4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-[0.25em] text-[#72202E] font-semibold block">
+            <span className="text-xs uppercase tracking-[0.25em] text-[#9A7222] font-semibold block">
               Nossos Procedimentos Exclusivos
             </span>
-            <h2 className="text-3xl sm:text-5xl font-serif text-[#1F1E1D] uppercase leading-tight">
+            <h2 className="text-3xl sm:text-5xl font-serif text-[#11100E] uppercase leading-tight">
               Everything you need for
-              <span className="font-script-luxury text-4xl sm:text-6xl text-[#72202E] lowercase block mt-1">
+              <span className="font-script-luxury text-4xl sm:text-6xl text-[#9A7222] lowercase block mt-1">
                 complete beauty
               </span>
             </h2>
@@ -68,7 +68,7 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
             </p>
             <button
               onClick={onBookClick}
-              className="px-6 py-2.5 bg-[#72202E] hover:bg-[#581520] text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+              className="px-6 py-2.5 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
             >
               Ver Horários Disponíveis
             </button>
@@ -76,15 +76,15 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
         </div>
 
         {/* Category Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-[#E3DACF]">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-[#D9CBB4]">
           {CATEGORY_TABS.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] transition-all whitespace-nowrap border-b-2 -mb-[1px] ${
                 activeTab === tab.id
-                  ? 'border-[#72202E] text-[#72202E]'
-                  : 'border-transparent text-[#7A7169] hover:text-[#1F1E1D]'
+                  ? 'border-[#9A7222] text-[#9A7222]'
+                  : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
               }`}
             >
               {tab.label}
@@ -100,10 +100,10 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
             return (
               <div
                 key={service.id}
-                className="group bg-[#FBF9F5] border border-[#E3DACF] flex flex-col justify-between overflow-hidden transition-all hover:border-[#72202E] hover:shadow-xl"
+                className="group bg-[#FAF6EE] border border-[#D9CBB4] flex flex-col justify-between overflow-hidden transition-all hover:border-[#9A7222] hover:shadow-xl"
               >
                 {/* Photo & Number Tag */}
-                <div className="relative h-64 w-full overflow-hidden bg-[#EAE3D9]">
+                <div className="relative h-64 w-full overflow-hidden bg-[#E4D8C4]">
                   {service.imageUrl ? (
                     <img
                       src={service.imageUrl}
@@ -111,18 +111,18 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl text-[#C4A480]">
+                    <div className="w-full h-full flex items-center justify-center text-3xl text-[#C9A24D]">
                       ✨
                     </div>
                   )}
 
                   {/* Top Tags */}
                   <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                    <span className="px-3 py-1 bg-white/90 backdrop-blur-md text-[11px] font-semibold tracking-wider text-[#1F1E1D] uppercase">
+                    <span className="px-3 py-1 bg-white/90 backdrop-blur-md text-[11px] font-semibold tracking-wider text-[#11100E] uppercase">
                       {indexStr} {getPortugueseCategory(service.category)}
                     </span>
                     {service.popular && (
-                      <span className="px-2.5 py-1 bg-[#72202E] text-white text-[10px] font-bold uppercase tracking-widest">
+                      <span className="px-2.5 py-1 bg-[#9A7222] text-white text-[10px] font-bold uppercase tracking-widest">
                         Destaque
                       </span>
                     )}
@@ -132,7 +132,7 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
                 {/* Content */}
                 <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
                   <div className="space-y-2">
-                    <h3 className="text-xl font-serif font-semibold text-[#1F1E1D] group-hover:text-[#72202E] transition-colors">
+                    <h3 className="text-xl font-serif font-semibold text-[#11100E] group-hover:text-[#9A7222] transition-colors">
                       {service.name}
                     </h3>
                     <p className="text-xs text-[#5A524C] line-clamp-3 leading-relaxed">
@@ -141,20 +141,20 @@ export const EditorialServices: React.FC<EditorialServicesProps> = ({
                   </div>
 
                   {/* Duration, Price & CTA */}
-                  <div className="pt-4 border-t border-[#EAE3D9] flex items-center justify-between">
+                  <div className="pt-4 border-t border-[#E4D8C4] flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-1.5 text-[11px] text-[#7A7169]">
                         <Clock className="w-3.5 h-3.5" />
                         <span>{service.durationMinutes} min</span>
                       </div>
-                      <div className="text-lg font-serif font-bold text-[#1F1E1D]">
+                      <div className="text-lg font-serif font-bold text-[#11100E]">
                         {formatPrice(service.price, currency)}
                       </div>
                     </div>
 
                     <button
                       onClick={() => onSelectService(service)}
-                      className="px-4 py-2 bg-[#1F1E1D] group-hover:bg-[#72202E] text-white text-[11px] font-semibold uppercase tracking-[0.15em] transition-colors flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[#11100E] group-hover:bg-[#9A7222] text-white text-[11px] font-semibold uppercase tracking-[0.15em] transition-colors flex items-center gap-1.5"
                     >
                       <span>Agendar</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
