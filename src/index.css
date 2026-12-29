@@ -5,6 +5,16 @@
     --font-serif: 'Cormorant Garamond', serif;
     --font-script: 'Alex Brush', cursive;
     --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --bg-ivory: #FAF6EE;
+    --bg-sand: #F2E9DA;
+    --border-linen: #D9CBB4;
+    --border-hairline: #E4D8C4;
+    --ink-obsidian: #11100E;
+    --ink-muted: #5A524C;
+    --ink-subtle: #7A7169;
+    --gold-deep: #9A7222;
+    --gold-metallic: #C9A24D;
+    --gold-champagne: #E6C280;
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
   }

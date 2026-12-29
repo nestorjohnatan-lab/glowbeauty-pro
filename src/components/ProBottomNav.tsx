@@ -46,10 +46,12 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
   ];
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[#E4D8C4] pb-safe shadow-lg">
-      <div className="max-w-md md:max-w-xl mx-auto flex items-center justify-around h-16 px-1">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-t border-[#D9CBB4] pb-safe shadow-lg">
+      <div className="max-w-md mx-auto flex items-center justify-around h-16 px-1">
         {NAV_ITEMS.map((item) => {
-          const isActive = currentTab === item.id;
+          const isActive =
+            currentTab === item.id ||
+            (item.id === 'social_profile' && currentTab === 'share');
           return (
             <button
               key={item.id}
@@ -58,24 +60,24 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
                 isActive ? 'text-[#9A7222]' : 'text-[#7A7169] hover:text-[#11100E]'
               }`}
             >
+              {isActive && (
+                <span className="absolute top-0 inset-x-4 h-[2px] bg-[#9A7222]" />
+              )}
               <div className="relative">
                 {item.icon}
                 {item.badge !== undefined && (
-                  <span className="tabular-nums absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/40 text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="tabular-nums absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 text-[9px] font-bold flex items-center justify-center">
                     {item.badge}
                   </span>
                 )}
               </div>
               <span
-                className={`text-[10px] mt-1 font-medium truncate max-w-[64px] ${
-                  isActive ? 'text-[#9A7222] font-bold' : 'text-[#7A7169]'
+                className={`text-[10px] mt-1 uppercase tracking-[0.12em] font-semibold truncate max-w-[72px] ${
+                  isActive ? 'text-[#9A7222]' : 'text-[#7A7169]'
                 }`}
               >
                 {item.label}
               </span>
-              {isActive && (
-                <span className="absolute bottom-1 w-6 h-0.5 bg-[#9A7222] rounded-full" />
-              )}
             </button>
           );
         })}

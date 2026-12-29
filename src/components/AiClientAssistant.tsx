@@ -347,14 +347,14 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
   return (
     <div className={`space-y-6 ${isModal ? 'max-h-[85vh] overflow-y-auto pr-1' : ''}`}>
       {/* Top Banner: AI Agent Identity */}
-      <div className="bg-gradient-to-r from-zinc-950 via-zinc-900 to-amber-950 text-white rounded-2xl p-5 sm:p-6 border border-[#9A7222]/40/40 shadow-md relative overflow-hidden">
+      <div className="bg-[#11100E] text-[#FAF6EE] p-5 sm:p-6 border border-[#C9A24D]/40 shadow-md relative overflow-hidden">
         <div className="absolute right-0 top-0 w-64 h-64 bg-[#9A7222] text-white/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex items-start justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#9A7222] text-white/20 text-amber-300 border border-[#9A7222]/40/40 inline-flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-300" />
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#9A7222] text-white/20 text-[#E6C280] border border-[#9A7222]/40/40 inline-flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-[#E6C280]" />
                 <span>{lang === 'pt' ? 'Agente de IA Oficial' : 'Agente de IA Oficial'}</span>
               </span>
               <span className="text-[10px] text-zinc-300 bg-white/10 px-2 py-0.5 rounded-full">
@@ -366,7 +366,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
             </div>
 
             <h2 className="text-lg sm:text-xl font-serif font-bold text-white flex items-center gap-2">
-              <Bot className="w-5 h-5 text-amber-400" />
+              <Bot className="w-5 h-5 text-[#C9A24D]" />
               <span>
                 {lang === 'pt'
                   ? 'Assistente IA: Respostas Inteligentes para Clientes'
@@ -398,13 +398,13 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
         {/* Left Column: Configuration & Message Input (7 cols) */}
         <div className="lg:col-span-7 space-y-5">
           {/* Section 1: Client & Service Selection */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-[#D9CBB4] rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-1.5">
                 <Scissors className="w-3.5 h-3.5 text-[#9A7222]" />
                 <span>{lang === 'pt' ? '1. Dados da Cliente & Procedimento' : '1. Datos de la Clienta y Servicio'}</span>
               </h3>
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-[#7A7169]">
                 {lang === 'pt' ? 'Opcional para personalizar' : 'Opcional para personalizar'}
               </span>
             </div>
@@ -412,13 +412,13 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
             {/* Quick appointment selector if available */}
             {appointments.length > 0 && (
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {lang === 'pt' ? 'Vincular com Agendamento Recente:' : 'Vincular con Cita Reciente:'}
                 </label>
                 <select
                   value={selectedAppointmentId}
                   onChange={(e) => handleSelectAppointment(e.target.value)}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 >
                   <option value="">{lang === 'pt' ? '-- Escrever nome manualmente ou nova cliente --' : '-- Escribir manualmente o nueva clienta --'}</option>
                   {appointments.slice(0, 15).map((apt) => (
@@ -432,7 +432,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {lang === 'pt' ? 'Nome da Cliente' : 'Nombre de la Clienta'}
                 </label>
                 <input
@@ -440,12 +440,12 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   placeholder="Ej: Mariana, Camila, Sofía..."
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {lang === 'pt' ? 'WhatsApp da Cliente (com DDD)' : 'WhatsApp de la Clienta'}
                 </label>
                 <input
@@ -453,19 +453,19 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                   value={clientPhone}
                   onChange={(e) => setClientPhone(e.target.value)}
                   placeholder="Ej: +55 11 99999-9999"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                 {lang === 'pt' ? 'Procedimento / Serviço em Destaque:' : 'Procedimiento / Servicio del Catálogo:'}
               </label>
               <select
                 value={selectedServiceId}
                 onChange={(e) => setSelectedServiceId(e.target.value)}
-                className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
               >
                 {services.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -477,7 +477,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
           </div>
 
           {/* Section 2: Scenario and Tone Selection */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-[#D9CBB4] rounded-2xl p-5 shadow-xs space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-1.5">
               <MessageSquare className="w-3.5 h-3.5 text-[#9A7222]" />
               <span>{lang === 'pt' ? '2. Cenário & Tom de Voz' : '2. Escenario y Tono de Voz'}</span>
@@ -485,7 +485,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
 
             {/* Quick Scenario Buttons */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-2">
+              <label className="block text-xs font-semibold text-[#5A524C] mb-2">
                 {lang === 'pt' ? 'Selecione o Objetivo da Mensagem:' : 'Selecciona el Objetivo del Mensaje:'}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -498,8 +498,8 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                       onClick={() => handleUseScenarioExample(sc)}
                       className={`p-2.5 rounded-xl border text-left text-xs transition-all flex flex-col justify-between ${
                         isSelected
-                          ? 'bg-[#F2E9DA] border-[#9A7222]/40 text-[#11100E] font-bold ring-2 ring-amber-400/20 shadow-2xs'
-                          : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-[#F2E9DA] border-[#9A7222]/40 text-[#11100E] font-bold ring-2 ring-[#9A7222]/20 shadow-2xs'
+                          : 'bg-[#FAF6EE] border-[#D9CBB4] text-[#5A524C] hover:bg-[#F2E9DA]'
                       }`}
                     >
                       <span className="text-sm mb-1">{sc.icon}</span>
@@ -514,7 +514,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
 
             {/* Tone Selector */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-2">
+              <label className="block text-xs font-semibold text-[#5A524C] mb-2">
                 {lang === 'pt' ? 'Tom de Voz da Resposta:' : 'Tono de Voz de la Respuesta:'}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -547,11 +547,11 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                     className={`p-2 rounded-xl border text-center transition-all ${
                       tone === item.id
                         ? 'bg-[#9A7222]/10/90 border-[#9A7222]/40 text-[#11100E] font-bold shadow-2xs'
-                        : 'bg-zinc-50 border-zinc-200 text-zinc-600 hover:bg-zinc-100 text-xs'
+                        : 'bg-[#FAF6EE] border-[#D9CBB4] text-[#5A524C] hover:bg-[#F2E9DA] text-xs'
                     }`}
                   >
                     <div className="text-xs font-semibold">{item.label}</div>
-                    <div className="text-[10px] text-zinc-500 font-normal">{item.desc}</div>
+                    <div className="text-[10px] text-[#7A7169] font-normal">{item.desc}</div>
                   </button>
                 ))}
               </div>
@@ -560,7 +560,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
             {/* Client message input */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label className="block text-xs font-semibold text-[#11100E]">
                   {lang === 'pt' ? 'O que a cliente escreveu ou perguntou:' : 'Mensaje o Duda que envió la clienta:'}
                 </label>
                 <span className="text-[10px] text-[#9A7222] font-medium">
@@ -576,13 +576,13 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                     ? 'Ex: Oi, quanto custa o volume brasileiro e você tem horário para sexta à tarde?'
                     : 'Ej: Hola, ¿cuánto cuesta el volumen ruso y tienes disponibilidad para este viernes a la tarde?'
                 }
-                className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 leading-relaxed focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-amber-400"
+                className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl p-3 text-xs text-[#11100E] leading-relaxed focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
               />
             </div>
 
             {/* Custom Instructions */}
             <div>
-              <label className="block text-xs font-semibold text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                 {lang === 'pt' ? 'Instrução Extra da Profissional (Opcional):' : 'Instrucción Extra de la Profesional (Opcional):'}
               </label>
               <input
@@ -594,7 +594,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                     ? 'Ex: Avise que só tenho vaga às 16:30 e que precisa pagar R$ 30 de sinal.'
                     : 'Ej: Dile que solo me queda a las 16:30 y que debe abonar seña para asegurar.'
                 }
-                className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
               />
             </div>
 
@@ -611,16 +611,16 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
               type="button"
               onClick={handleGenerateReply}
               disabled={isGenerating}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#9A7222] to-[#7D5B18] hover:from-amber-500 hover:to-yellow-600 disabled:opacity-50 text-zinc-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-transform active:scale-98"
+              className="btn-tactile w-full py-3.5 rounded-none bg-[#11100E] hover:bg-[#292622] disabled:opacity-50 text-[#E6C280] border border-[#C9A24D]/45 font-semibold text-xs uppercase tracking-[0.16em] shadow-sm flex items-center justify-center gap-2"
             >
               {isGenerating ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin text-zinc-950" />
+                  <RefreshCw className="w-4 h-4 animate-spin text-[#E6C280]" />
                   <span>{lang === 'pt' ? 'Redigindo Resposta com Inteligência Artificial...' : 'Redactando Respuesta con IA...'}</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-zinc-950" />
+                  <Sparkles className="w-4 h-4 text-[#E6C280]" />
                   <span>{lang === 'pt' ? 'Gerar Resposta com IA' : 'Generar Respuesta con IA'}</span>
                 </>
               )}
@@ -631,7 +631,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
         {/* Right Column: AI Output & WhatsApp Action Panel (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Output Card */}
-          <div className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs space-y-4">
+          <div className="bg-white border border-[#D9CBB4] rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
                 <Send className="w-3.5 h-3.5 text-emerald-600" />
@@ -654,12 +654,12 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                       <Phone className="w-3 h-3 text-emerald-600" />
                       <span>{clientName ? `Para: ${clientName}` : 'Mensaje sugerido'}</span>
                     </span>
-                    <span className="text-[10px] text-zinc-500 font-mono">
+                    <span className="text-[10px] text-[#7A7169] font-mono">
                       {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
 
-                  <div className="font-sans text-xs text-zinc-900 whitespace-pre-wrap leading-relaxed selection:bg-amber-300">
+                  <div className="font-sans text-xs text-[#11100E] whitespace-pre-wrap leading-relaxed selection:bg-amber-300">
                     {generatedReply}
                   </div>
                 </div>
@@ -669,7 +669,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyReply}
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] text-[#11100E] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors"
                   >
                     {copied ? (
                       <>
@@ -703,7 +703,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                     </span>
                     <ul className="space-y-1">
                       {suggestions.map((sug, idx) => (
-                        <li key={idx} className="text-[11px] text-zinc-700 flex items-start gap-1.5">
+                        <li key={idx} className="text-[11px] text-[#5A524C] flex items-start gap-1.5">
                           <span className="text-[#9A7222] font-bold">•</span>
                           <span>{sug}</span>
                         </li>
@@ -713,15 +713,15 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                 )}
               </div>
             ) : (
-              <div className="border border-dashed border-zinc-300 rounded-2xl p-8 text-center space-y-3 bg-zinc-50/50">
+              <div className="border border-dashed border-[#CCBA9E] rounded-2xl p-8 text-center space-y-3 bg-[#FAF6EE]">
                 <div className="w-12 h-12 rounded-2xl bg-[#9A7222]/10 text-[#9A7222] flex items-center justify-center mx-auto shadow-2xs">
                   <Bot className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-xs font-bold text-zinc-900">
+                  <h4 className="text-xs font-bold text-[#11100E]">
                     {lang === 'pt' ? 'Nenhuma resposta gerada ainda' : 'Ninguna respuesta generada todavía'}
                   </h4>
-                  <p className="text-[11px] text-zinc-500 max-w-xs mx-auto">
+                  <p className="text-[11px] text-[#7A7169] max-w-xs mx-auto">
                     {lang === 'pt'
                       ? 'Escolha um cenário à esquerda, cole a mensagem da sua cliente e clique em "Gerar Resposta com IA".'
                       : 'Elige un escenario, pega el mensaje de tu clienta y haz clic en "Generar Respuesta con IA".'}
@@ -732,12 +732,12 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
           </div>
 
           {/* Quick Context Summary */}
-          <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-2 text-xs">
-            <span className="text-[11px] font-bold text-zinc-900 flex items-center gap-1.5">
+          <div className="bg-[#FAF6EE] border border-[#D9CBB4] rounded-2xl p-4 space-y-2 text-xs">
+            <span className="text-[11px] font-bold text-[#11100E] flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
               <span>{lang === 'pt' ? 'Contexto Ativo do Negócio:' : 'Contexto Activo del Negocio:'}</span>
             </span>
-            <div className="space-y-1 text-[11px] text-zinc-600">
+            <div className="space-y-1 text-[11px] text-[#5A524C]">
               <p>• <strong>{profile.businessName}</strong> ({profile.city || 'Estudio'})</p>
               <p>• <strong>{services.length}</strong> {lang === 'pt' ? 'serviços cadastrados no catálogo' : 'servicios en catálogo'}</p>
               <p>• {profile.requireDeposit ? `Sinal de ${profile.currency} ${profile.depositFixedAmount || 30} obrigatório` : 'Sem cobrança de sinal'}</p>
@@ -747,9 +747,9 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
 
           {/* Saved History */}
           {history.length > 0 && (
-            <div className="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-2xs">
+            <div className="bg-white border border-[#D9CBB4] rounded-2xl p-4 space-y-3 shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-900">
+                <span className="text-xs font-bold text-[#11100E]">
                   {lang === 'pt' ? 'Histórico Recente de Respostas' : 'Historial Reciente de Respuestas'}
                 </span>
                 <button
@@ -760,7 +760,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                       localStorage.removeItem('glowbeauty_ai_reply_history');
                     } catch {}
                   }}
-                  className="text-[10px] text-zinc-400 hover:text-red-600"
+                  className="text-[10px] text-[#7A7169] hover:text-red-600"
                 >
                   {lang === 'pt' ? 'Limpar' : 'Limpiar'}
                 </button>
@@ -770,18 +770,18 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                 {history.slice(0, 4).map((item) => (
                   <div
                     key={item.id}
-                    className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 hover:border-[#9A7222]/30 transition-colors cursor-pointer text-left"
+                    className="p-2.5 rounded-xl bg-[#FAF6EE] border border-[#D9CBB4] hover:border-[#9A7222]/30 transition-colors cursor-pointer text-left"
                     onClick={() => {
                       setGeneratedReply(item.replyText);
                       setClientName(item.clientName);
                       setScenario(item.scenario);
                     }}
                   >
-                    <div className="flex items-center justify-between text-[10px] text-zinc-500 mb-1">
+                    <div className="flex items-center justify-between text-[10px] text-[#7A7169] mb-1">
                       <span className="font-bold text-[#9A7222]">{item.clientName}</span>
                       <span>{item.timestamp}</span>
                     </div>
-                    <p className="text-[11px] text-zinc-800 line-clamp-2 leading-tight">
+                    <p className="text-[11px] text-[#11100E] line-clamp-2 leading-tight">
                       {item.replyText}
                     </p>
                   </div>

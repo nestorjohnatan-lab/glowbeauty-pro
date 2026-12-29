@@ -165,17 +165,17 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
               <span>{lang === 'pt' ? 'Fidelização & Retorno' : 'Fidelización'}</span>
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-serif font-bold text-zinc-950">
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#11100E]">
             {t.alertsTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#7A7169] mt-0.5">
             {t.alertsSub}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="bg-white px-3.5 py-2 rounded-xl border border-zinc-200 text-xs shadow-xs">
-            <span className="text-zinc-600 font-medium">{t.readyToSend}: </span>
+          <div className="bg-white px-3.5 py-2 rounded-xl border border-[#D9CBB4] text-xs shadow-xs">
+            <span className="text-[#5A524C] font-medium">{t.readyToSend}: </span>
             <span className="font-bold text-[#9A7222]">
               {currentList.filter((a) => a.status === 'pending').length}
             </span>
@@ -184,43 +184,43 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 border-b border-[#D9CBB4] overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('maintenance')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all ${
+          className={`btn-tactile px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-2 whitespace-nowrap border-b-2 -mb-[1px] ${
             activeTab === 'maintenance'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'border-[#9A7222] text-[#9A7222]'
+              : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
           }`}
         >
           <RotateCw className="w-3.5 h-3.5" />
           <span>{t.tabMaintenance}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span className="tabular-nums px-1.5 py-0.5 text-[10px] bg-[#F2E9DA] border border-[#D9CBB4] text-[#9A7222] font-bold">
             {maintenanceAlerts.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('reminders')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all ${
+          className={`btn-tactile px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-2 whitespace-nowrap border-b-2 -mb-[1px] ${
             activeTab === 'reminders'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'border-[#9A7222] text-[#9A7222]'
+              : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
           }`}
         >
           <Bell className="w-3.5 h-3.5" />
           <span>{t.tabReminders}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span className="tabular-nums px-1.5 py-0.5 text-[10px] bg-[#F2E9DA] border border-[#D9CBB4] text-[#9A7222] font-bold">
             {reminderAlerts.length}
           </span>
         </button>
 
         <button
           onClick={() => setActiveTab('templates')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all ${
+          className={`btn-tactile px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-2 whitespace-nowrap border-b-2 -mb-[1px] ${
             activeTab === 'templates'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'border-[#9A7222] text-[#9A7222]'
+              : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
           }`}
         >
           <MessageSquare className="w-3.5 h-3.5" />
@@ -229,15 +229,15 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
 
         <button
           onClick={() => setActiveTab('ai_agent')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-2 whitespace-nowrap border-b-2 -mb-[1px] ${
             activeTab === 'ai_agent'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'border-[#9A7222] text-[#9A7222]'
+              : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
           }`}
         >
           <Bot className="w-3.5 h-3.5 text-[#9A7222]" />
-          <span>{lang === 'pt' ? '🤖 Agente IA de Respostas' : '🤖 Agente IA de Respuestas'}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222] text-white/30 text-zinc-950 font-bold border border-[#9A7222]/40/50">
+          <span>{lang === 'pt' ? 'Assistente IA' : 'Agente IA'}</span>
+          <span className="px-1.5 py-0.5 text-[10px] bg-[#11100E] text-[#E6C280] font-bold border border-[#C9A24D]/40">
             Gemini
           </span>
         </button>
@@ -257,19 +257,19 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
       {activeTab !== 'templates' && activeTab !== 'ai_agent' ? (
         <div className="space-y-4">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[#7A7169]" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={t.searchClient}
-              className="w-full bg-white border border-zinc-200 rounded-xl pl-10 pr-4 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
+              className="w-full bg-white border border-[#D9CBB4] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#11100E] placeholder-[#8C827A] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
             />
           </div>
 
           <div className="space-y-3">
             {filteredList.length === 0 ? (
-              <div className="bg-white border border-zinc-200 rounded-2xl p-10 text-center text-zinc-500 space-y-2 shadow-xs">
+              <div className="bg-white border border-[#D9CBB4] rounded-2xl p-10 text-center text-[#7A7169] space-y-2 shadow-xs">
                 <Check className="w-8 h-8 mx-auto text-[#9A7222]" />
                 <p className="text-xs font-medium">
                   {lang === 'pt' ? 'Tudo em dia! Nenhum aviso pendente no momento.' : '¡Todo al día!'}
@@ -281,13 +281,13 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                   key={alert.id}
                   className={`bg-white border rounded-2xl p-4 sm:p-5 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs ${
                     alert.status === 'sent'
-                      ? 'border-zinc-200 opacity-60'
-                      : 'border-zinc-200 hover:border-[#9A7222]/40'
+                      ? 'border-[#D9CBB4] opacity-60'
+                      : 'border-[#D9CBB4] hover:border-[#9A7222]/40'
                   }`}
                 >
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-semibold text-sm sm:text-base text-zinc-950">
+                      <h3 className="font-semibold text-sm sm:text-base text-[#11100E]">
                         {alert.clientName}
                       </h3>
                       {alert.daysElapsed !== undefined && (
@@ -307,12 +307,12 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                       {alert.serviceName} • {formatPrice(alert.price, alert.currency, lang)}
                     </p>
 
-                    <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 text-[11px] text-zinc-700 font-mono line-clamp-2">
+                    <div className="bg-[#FAF6EE] border border-[#D9CBB4] rounded-xl p-2.5 text-[11px] text-[#5A524C] font-mono line-clamp-2">
                       {alert.messageText}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100">
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E4D8C4]">
                     <a
                       href={alert.whatsappUrl}
                       target="_blank"
@@ -335,10 +335,10 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
           {templates.map((tpl) => (
             <div
               key={tpl.id}
-              className="bg-white border border-zinc-200 rounded-2xl p-5 space-y-3 shadow-xs"
+              className="bg-white border border-[#D9CBB4] rounded-2xl p-5 space-y-3 shadow-xs"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-sm text-zinc-950 flex items-center gap-2">
+                <h3 className="font-semibold text-sm text-[#11100E] flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#9A7222]" />
                   <span>{tpl.title}</span>
                 </h3>
@@ -360,7 +360,7 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                       setEditingTemplateId(tpl.id);
                       setEditingText(tpl.template);
                     }}
-                    className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100"
+                    className="p-1.5 rounded-lg text-[#7A7169] hover:text-[#11100E] hover:bg-[#F2E9DA]"
                     title="Editar modelo"
                   >
                     <Edit2 className="w-4 h-4 text-[#9A7222]" />
@@ -374,10 +374,10 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                     rows={6}
                     value={editingText}
                     onChange={(e) => setEditingText(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#9A7222] leading-relaxed"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl p-3 text-xs text-[#11100E] font-mono focus:bg-white focus:outline-none focus:border-[#9A7222] leading-relaxed"
                   />
                   <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                    <span className="text-[10px] text-zinc-500 font-medium">
+                    <span className="text-[10px] text-[#7A7169] font-medium">
                       {lang === 'pt' ? 'Inserir variável:' : 'Insertar variable:'}
                     </span>
                     {['{cliente}', '{servicio}', '{fecha}', '{hora}', '{precio}', '{negocio}', '{direccion}', '{datos_bancarios}', '{pix}'].map((v) => (
@@ -388,7 +388,7 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                         className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition-colors ${
                           v === '{datos_bancarios}' || v === '{pix}'
                             ? 'bg-[#9A7222]/10 text-[#11100E] border-[#9A7222]/30 font-bold hover:bg-amber-200'
-                            : 'bg-zinc-100 text-zinc-700 border-zinc-200 hover:bg-zinc-200'
+                            : 'bg-[#F2E9DA] text-[#5A524C] border-[#D9CBB4] hover:bg-[#E4D8C4]'
                         }`}
                       >
                         +{v}
@@ -397,7 +397,7 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs text-zinc-800 font-mono whitespace-pre-line leading-relaxed">
+                <div className="bg-[#FAF6EE] p-3 rounded-xl border border-[#D9CBB4] text-xs text-[#11100E] font-mono whitespace-pre-line leading-relaxed">
                   {tpl.template}
                 </div>
               )}

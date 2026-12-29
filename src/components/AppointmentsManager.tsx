@@ -347,7 +347,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${
                     activeFilter === tab.id
                       ? 'bg-[#9A7222] text-white font-bold shadow-xs'
-                      : 'bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200'
+                      : 'bg-white text-[#5A524C] hover:bg-[#FAF6EE] border border-[#D9CBB4]'
                   }`}
                 >
                   {tab.label}
@@ -356,13 +356,13 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
             </div>
 
             <div className="relative min-w-[220px]">
-              <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
+              <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7A7169]" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder={t.searchClient}
-                className="w-full bg-white border border-zinc-200 rounded-xl pl-9 pr-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
+                className="w-full bg-white border border-[#D9CBB4] rounded-xl pl-9 pr-3 py-2 text-xs text-[#11100E] placeholder-[#8C827A] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
               />
             </div>
           </div>
@@ -370,7 +370,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
           {/* Appointments List */}
           <div className="space-y-3">
             {filteredAppointments.length === 0 ? (
-              <div className="bg-white border border-zinc-200 rounded-2xl p-10 text-center text-zinc-500 space-y-3 shadow-xs">
+              <div className="bg-white border border-[#D9CBB4] rounded-2xl p-10 text-center text-[#7A7169] space-y-3 shadow-xs">
                 <Calendar className="w-10 h-10 mx-auto text-zinc-300" />
                 <p className="text-sm font-medium">{t.emptyAgenda}</p>
               </div>
@@ -393,24 +393,24 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                     key={apt.id}
                     className={`bg-white border rounded-2xl p-4 sm:p-5 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs ${
                       isToday
-                        ? 'border-[#9A7222]/40 bg-[#F2E9DA]/30 ring-1 ring-amber-400/30'
-                        : 'border-zinc-200 hover:border-zinc-300'
+                        ? 'border-[#9A7222]/40 bg-[#F2E9DA]/30 ring-1 ring-[#9A7222]/30'
+                        : 'border-[#D9CBB4] hover:border-[#CCBA9E]'
                     }`}
                   >
                     {/* Left: Time & Client Data */}
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-14 h-14 rounded-xl bg-zinc-100 border border-zinc-200 flex flex-col items-center justify-center shrink-0">
+                      <div className="w-14 h-14 rounded-xl bg-[#F2E9DA] border border-[#D9CBB4] flex flex-col items-center justify-center shrink-0">
                         <span className="text-[10px] uppercase font-bold text-[#9A7222]">
                           {isToday ? (lang === 'pt' ? 'HOJE' : 'HOY') : apt.date.slice(5)}
                         </span>
-                        <span className="text-sm font-bold text-zinc-950">
+                        <span className="text-sm font-bold text-[#11100E]">
                           {apt.time}h
                         </span>
                       </div>
 
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-semibold text-sm sm:text-base text-zinc-950 truncate">
+                          <h3 className="font-semibold text-sm sm:text-base text-[#11100E] truncate">
                             {apt.clientName}
                           </h3>
                           <span
@@ -419,7 +419,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : apt.status === 'completed'
                                 ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : 'bg-zinc-100 text-zinc-600 border border-zinc-200'
+                                : 'bg-[#F2E9DA] text-[#5A524C] border border-[#D9CBB4]'
                             }`}
                           >
                             {apt.status === 'confirmed'
@@ -434,8 +434,8 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                           {apt.serviceName}
                         </p>
 
-                        <div className="flex items-center gap-3 text-[11px] text-zinc-500 flex-wrap">
-                          <span className="flex items-center gap-1 font-bold text-zinc-900">
+                        <div className="flex items-center gap-3 text-[11px] text-[#7A7169] flex-wrap">
+                          <span className="flex items-center gap-1 font-bold text-[#11100E]">
                             {formatPrice(apt.price, apt.currency, lang)}
                           </span>
                           <span>•</span>
@@ -446,7 +446,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                           {apt.clientNotes && (
                             <>
                               <span>•</span>
-                              <span className="italic truncate max-w-[200px] text-zinc-500">
+                              <span className="italic truncate max-w-[200px] text-[#7A7169]">
                                 "{apt.clientNotes}"
                               </span>
                             </>
@@ -489,7 +489,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenNoteForAppointment(apt)}
-                              className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-[#9A7222] font-medium transition-colors"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#7A7169] hover:text-[#9A7222] font-medium transition-colors"
                             >
                               <ClipboardList className="w-3 h-3 text-[#9A7222]" />
                               <span>+ Registrar Ficha Técnica</span>
@@ -500,14 +500,14 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                     </div>
 
                     {/* Right: Action Buttons */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-zinc-100 flex-wrap">
+                    <div className="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E4D8C4] flex-wrap">
                       {/* Technical Sheet Button */}
                       <button
                         onClick={() => handleOpenNoteForAppointment(apt)}
                         className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors shadow-2xs ${
                           techNote
                             ? 'bg-[#F2E9DA] hover:bg-[#9A7222]/10 text-[#11100E] border-[#9A7222]/30'
-                            : 'bg-zinc-50 hover:bg-zinc-100 text-zinc-700 border-zinc-200'
+                            : 'bg-[#FAF6EE] hover:bg-[#F2E9DA] text-[#5A524C] border-[#D9CBB4]'
                         }`}
                         title={lang === 'pt' ? 'Ficha técnica da cliente' : 'Ficha técnica / antecedentes'}
                       >
@@ -520,10 +520,10 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                         href={confirmationUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-amber-300 text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
+                        className="px-3 py-2 rounded-xl bg-[#11100E] hover:bg-zinc-800 text-[#E6C280] text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-transform active:scale-95"
                         title={lang === 'pt' ? 'Enviar confirmação com dados bancários e chave PIX' : 'Enviar confirmación con datos bancarios o PIX'}
                       >
-                        <CreditCard className="w-3.5 h-3.5 text-amber-400" />
+                        <CreditCard className="w-3.5 h-3.5 text-[#C9A24D]" />
                         <span className="hidden xs:inline">{lang === 'pt' ? 'Confirmar & PIX' : 'Confirmar & Banco'}</span>
                       </a>
 
@@ -544,7 +544,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenAiAssistantForAppointment(apt)}
-                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400/20 to-yellow-400/20 hover:from-amber-400/30 hover:to-yellow-400/30 border border-[#9A7222]/30 text-[#11100E] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs"
+                          className="px-3 py-2 rounded-xl bg-gradient-to-r from-[#C9A24D]/20 to-yellow-400/20 hover:from-[#C9A24D]/30 hover:to-yellow-400/30 border border-[#9A7222]/30 text-[#11100E] text-xs font-semibold flex items-center gap-1.5 transition-all shadow-2xs"
                           title={lang === 'pt' ? 'Redigir resposta com IA para esta cliente' : 'Redactar respuesta inteligente con IA'}
                         >
                           <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
@@ -556,7 +556,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                       {apt.status !== 'completed' && (
                         <button
                           onClick={() => onUpdateStatus(apt.id, 'completed')}
-                          className="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-medium flex items-center gap-1 border border-zinc-200 transition-colors"
+                          className="px-3 py-2 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] text-[#11100E] text-xs font-medium flex items-center gap-1 border border-[#D9CBB4] transition-colors"
                           title="Marcar concluído"
                         >
                           <CheckCircle className="w-3.5 h-3.5 text-blue-600" />
@@ -567,10 +567,10 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                       {apt.status !== 'cancelled' && (
                         <button
                           onClick={() => onUpdateStatus(apt.id, 'cancelled')}
-                          className="p-2 rounded-xl text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 text-xs transition-colors"
+                          className="p-2 rounded-xl text-[#7A7169] hover:text-[#11100E] hover:bg-[#F2E9DA] text-xs transition-colors"
                           title="Cancelar agendamento"
                         >
-                          <XCircle className="w-4 h-4 text-zinc-400 hover:text-red-600" />
+                          <XCircle className="w-4 h-4 text-[#7A7169] hover:text-red-600" />
                         </button>
                       )}
 
@@ -580,7 +580,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                             onDeleteAppointment(apt.id);
                           }
                         }}
-                        className="p-2 rounded-xl text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        className="p-2 rounded-xl text-[#7A7169] hover:text-red-600 hover:bg-red-50 transition-colors"
                         title="Excluir"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -596,16 +596,16 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
 
       {/* Manual Create Appointment Modal */}
       {isNewModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
-            <h2 className="text-base font-bold text-zinc-950 flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11100E]/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white border border-[#D9CBB4] rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <h2 className="text-base font-bold text-[#11100E] flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#9A7222]" />
               <span>{t.newAppointment}</span>
             </h2>
 
             <form onSubmit={handleCreateSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {t.yourFullName} *
                 </label>
                 <input
@@ -614,12 +614,12 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   placeholder={t.namePlaceholder}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {t.whatsappNumber}
                 </label>
                 <input
@@ -627,18 +627,18 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                   value={clientPhone}
                   onChange={(e) => setClientPhone(e.target.value)}
                   placeholder="11987654321"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {t.serviceCategory}
                 </label>
                 <select
                   value={serviceId}
                   onChange={(e) => setServiceId(e.target.value)}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222]"
                 >
                   {services.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -650,7 +650,7 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     {t.dateStep}
                   </label>
                   <input
@@ -658,11 +658,11 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     Horário
                   </label>
                   <input
@@ -670,13 +670,13 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                     required
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {t.notesLabel}
                 </label>
                 <input
@@ -684,15 +684,15 @@ export const AppointmentsManager: React.FC<AppointmentsManagerProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Observação da cliente..."
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E4D8C4]">
                 <button
                   type="button"
                   onClick={() => setIsNewModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-zinc-600 hover:text-zinc-900 text-xs font-medium"
+                  className="px-4 py-2 rounded-xl text-[#5A524C] hover:text-[#11100E] text-xs font-medium"
                 >
                   {t.close}
                 </button>

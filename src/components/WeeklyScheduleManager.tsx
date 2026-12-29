@@ -215,14 +215,14 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
     <div className="space-y-6">
       {/* Toast Alert */}
       {savedFeedback && (
-        <div className="fixed top-20 right-4 z-50 bg-[#9A7222] text-white text-zinc-950 font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#9A7222]/30 animate-bounce">
+        <div className="fixed top-20 right-4 z-50 bg-[#9A7222] text-white text-[#11100E] font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#9A7222]/30 animate-bounce">
           <Check className="w-4 h-4 stroke-[3]" />
           <span className="text-xs">{t.scheduleSavedSuccess}</span>
         </div>
       )}
 
       {/* Header Banner */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#D9CBB4] rounded-2xl p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30 flex items-center gap-1.5">
@@ -230,10 +230,10 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
               <span>{lang === 'pt' ? 'Validação Automática em Tempo Real' : 'Validación Automática'}</span>
             </span>
           </div>
-          <h2 className="text-lg font-bold text-zinc-950 font-serif">
+          <h2 className="text-lg font-bold text-[#11100E] font-serif">
             {t.weeklyScheduleTitle}
           </h2>
-          <p className="text-xs text-zinc-500 mt-1 max-w-2xl">
+          <p className="text-xs text-[#7A7169] mt-1 max-w-2xl">
             {t.weeklyScheduleSub}
           </p>
         </div>
@@ -249,23 +249,23 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
 
       {/* Weekly Stats & Auto-validation Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="bg-white border border-zinc-200 rounded-xl p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
+        <div className="bg-white border border-[#D9CBB4] rounded-xl p-4 shadow-xs">
+          <span className="text-[11px] font-semibold text-[#7A7169] uppercase tracking-wider block">
             {lang === 'pt' ? 'Dias Ativos' : 'Días Activos'}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="text-2xl font-bold font-serif text-zinc-950">{openDaysCount}</span>
-            <span className="text-xs text-zinc-500">/ 7 {t.openDaysCount}</span>
+            <span className="text-2xl font-bold font-serif text-[#11100E]">{openDaysCount}</span>
+            <span className="text-xs text-[#7A7169]">/ 7 {t.openDaysCount}</span>
           </div>
         </div>
 
-        <div className="bg-white border border-zinc-200 rounded-xl p-4 shadow-xs">
-          <span className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider block">
+        <div className="bg-white border border-[#D9CBB4] rounded-xl p-4 shadow-xs">
+          <span className="text-[11px] font-semibold text-[#7A7169] uppercase tracking-wider block">
             {lang === 'pt' ? 'Carga Horária' : 'Carga Semanal'}
           </span>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="text-2xl font-bold font-serif text-[#9A7222]">{totalWeeklyHours.toFixed(1)}h</span>
-            <span className="text-xs text-zinc-500">{t.hoursPerWeek}</span>
+            <span className="text-xs text-[#7A7169]">{t.hoursPerWeek}</span>
           </div>
         </div>
 
@@ -275,7 +275,7 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
             <span className="font-bold text-[#11100E] block">
               {lang === 'pt' ? 'Validação na Reserva' : 'Validado en Reservas'}
             </span>
-            <span className="text-zinc-600 text-[11px] leading-tight block mt-0.5">
+            <span className="text-[#5A524C] text-[11px] leading-tight block mt-0.5">
               {lang === 'pt'
                 ? 'Dias fechados bloqueiam o calendário. Horários de intervalo não são ofertados para clientes.'
                 : 'Días cerrados bloquean el calendario y pausas de almuerzo no generan turnos.'}
@@ -285,9 +285,9 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
       </div>
 
       {/* Quick Schedule Presets & Interval Selector */}
-      <div className="bg-white border border-zinc-200 rounded-2xl p-5 shadow-xs space-y-4">
+      <div className="bg-white border border-[#D9CBB4] rounded-2xl p-5 shadow-xs space-y-4">
         <div>
-          <span className="text-xs font-bold text-zinc-900 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+          <span className="text-xs font-bold text-[#11100E] uppercase tracking-wider flex items-center gap-1.5 mb-2">
             <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
             <span>{lang === 'pt' ? 'Modelos Prontos de Horário (Clique para aplicar)' : 'Plantillas Rápidas'}</span>
           </span>
@@ -295,21 +295,21 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
             <button
               type="button"
               onClick={applyPresetSegSab}
-              className="px-3 py-1.5 rounded-lg bg-zinc-50 hover:bg-[#F2E9DA] border border-zinc-200 hover:border-[#9A7222]/40 text-xs text-zinc-800 font-medium transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#FAF6EE] hover:bg-[#F2E9DA] border border-[#D9CBB4] hover:border-[#9A7222]/40 text-xs text-[#11100E] font-medium transition-colors"
             >
               ⭐ {t.presetSegSab}
             </button>
             <button
               type="button"
               onClick={applyPresetTerSab}
-              className="px-3 py-1.5 rounded-lg bg-zinc-50 hover:bg-[#F2E9DA] border border-zinc-200 hover:border-[#9A7222]/40 text-xs text-zinc-800 font-medium transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#FAF6EE] hover:bg-[#F2E9DA] border border-[#D9CBB4] hover:border-[#9A7222]/40 text-xs text-[#11100E] font-medium transition-colors"
             >
               📅 {t.presetTerSab}
             </button>
             <button
               type="button"
               onClick={applyPresetSegSex}
-              className="px-3 py-1.5 rounded-lg bg-zinc-50 hover:bg-[#F2E9DA] border border-zinc-200 hover:border-[#9A7222]/40 text-xs text-zinc-800 font-medium transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-[#FAF6EE] hover:bg-[#F2E9DA] border border-[#D9CBB4] hover:border-[#9A7222]/40 text-xs text-[#11100E] font-medium transition-colors"
             >
               💼 {t.presetSegSex}
             </button>
@@ -325,12 +325,12 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
         </div>
 
         {/* Slot Duration preference */}
-        <div className="pt-3 border-t border-zinc-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-[#E4D8C4] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-semibold text-zinc-900 block">
+            <span className="text-xs font-semibold text-[#11100E] block">
               {t.slotDurationLabel}
             </span>
-            <span className="text-[11px] text-zinc-500">
+            <span className="text-[11px] text-[#7A7169]">
               {lang === 'pt'
                 ? 'Intervalo padrão de blocos exibidos para o cliente escolher'
                 : 'Paso de tiempo mostrado al cliente para elegir'}
@@ -345,8 +345,8 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                 onClick={() => setSlotDuration(mins)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
                   slotDuration === mins
-                    ? 'bg-zinc-950 text-amber-400 border-zinc-950 shadow-xs'
-                    : 'bg-zinc-50 text-zinc-700 border-zinc-200 hover:bg-zinc-100'
+                    ? 'bg-[#11100E] text-[#C9A24D] border-zinc-950 shadow-xs'
+                    : 'bg-[#FAF6EE] text-[#5A524C] border-[#D9CBB4] hover:bg-[#F2E9DA]'
                 }`}
               >
                 {mins} min
@@ -374,18 +374,18 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
               key={meta.day}
               className={`bg-white border rounded-2xl p-4 sm:p-5 transition-all shadow-xs ${
                 schedule.isOpen
-                  ? 'border-zinc-200 hover:border-[#9A7222]/30'
-                  : 'border-zinc-200/60 bg-zinc-50/70 opacity-80'
+                  ? 'border-[#D9CBB4] hover:border-[#9A7222]/30'
+                  : 'border-[#D9CBB4]/60 bg-[#FAF6EE] opacity-80'
               }`}
             >
               {/* Day Header Row: Name, Status Badge, Open Toggle */}
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-100">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#E4D8C4]">
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs uppercase shadow-xs ${
                       schedule.isOpen
-                        ? 'bg-gradient-to-br from-[#9A7222] to-[#7D5B18] text-zinc-950'
-                        : 'bg-zinc-200 text-zinc-600'
+                        ? 'bg-gradient-to-br from-[#9A7222] to-[#7D5B18] text-[#11100E]'
+                        : 'bg-[#E4D8C4] text-[#5A524C]'
                     }`}
                   >
                     {meta.short}
@@ -393,11 +393,11 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
 
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-zinc-950">
+                      <span className="font-bold text-sm text-[#11100E]">
                         {meta.name}
                       </span>
                       {meta.type === 'weekend' && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-zinc-100 text-zinc-600 font-medium">
+                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-[#F2E9DA] text-[#5A524C] font-medium">
                           {lang === 'pt' ? 'Fim de semana' : 'Fin de semana'}
                         </span>
                       )}
@@ -406,21 +406,21 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                     <div className="flex items-center gap-2 mt-0.5">
                       <span
                         className={`text-[11px] font-semibold flex items-center gap-1 ${
-                          schedule.isOpen ? 'text-emerald-700' : 'text-zinc-500'
+                          schedule.isOpen ? 'text-emerald-700' : 'text-[#7A7169]'
                         }`}
                       >
                         {schedule.isOpen ? (
                           <>
                             <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                             <span>{t.dayOpenBadge}</span>
-                            <span className="text-zinc-400">•</span>
-                            <span className="text-zinc-600 font-normal">
+                            <span className="text-[#7A7169]">•</span>
+                            <span className="text-[#5A524C] font-normal">
                               {dailyHours.toFixed(1)}h {lang === 'pt' ? 'disponíveis' : 'disponibles'}
                             </span>
                           </>
                         ) : (
                           <>
-                            <XCircle className="w-3 h-3 text-zinc-400" />
+                            <XCircle className="w-3 h-3 text-[#7A7169]" />
                             <span>{t.dayClosedBadge}</span>
                           </>
                         )}
@@ -436,7 +436,7 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-2 transition-all ${
                     schedule.isOpen
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                      : 'bg-zinc-100 border-zinc-200 text-zinc-600 hover:bg-zinc-200'
+                      : 'bg-[#F2E9DA] border-[#D9CBB4] text-[#5A524C] hover:bg-[#E4D8C4]'
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${schedule.isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-zinc-400'}`} />
@@ -450,7 +450,7 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Opening Time */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1.5">
+                      <label className="block text-xs font-semibold text-[#5A524C] mb-1 flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#9A7222]" />
                         <span>{t.openingTimeLabel}</span>
                       </label>
@@ -458,13 +458,13 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                         type="time"
                         value={schedule.openTime || '09:00'}
                         onChange={(e) => handleTimeChange(meta.day, 'openTime', e.target.value)}
-                        className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                        className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-sm text-[#11100E] font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
                       />
                     </div>
 
                     {/* Closing Time */}
                     <div>
-                      <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1.5">
+                      <label className="block text-xs font-semibold text-[#5A524C] mb-1 flex items-center gap-1.5">
                         <Clock className="w-3.5 h-3.5 text-[#9A7222]" />
                         <span>{t.closingTimeLabel}</span>
                       </label>
@@ -472,15 +472,15 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                         type="time"
                         value={schedule.closeTime || '19:00'}
                         onChange={(e) => handleTimeChange(meta.day, 'closeTime', e.target.value)}
-                        className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                        className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3 py-2 text-sm text-[#11100E] font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
                       />
                     </div>
                   </div>
 
                   {/* Lunch Break Section */}
-                  <div className="bg-zinc-50/80 border border-zinc-200 rounded-xl p-3 space-y-2.5">
+                  <div className="bg-[#FAF6EE] border border-[#D9CBB4] rounded-xl p-3 space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-zinc-800">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#11100E]">
                         <Coffee className="w-3.5 h-3.5 text-[#9A7222]" />
                         <span>{t.lunchBreakLabel}</span>
                       </label>
@@ -491,7 +491,7 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                         className={`text-xs px-2.5 py-0.5 rounded-lg font-medium transition-colors border ${
                           schedule.hasBreak
                             ? 'bg-[#9A7222]/10 text-[#9A7222] border-[#9A7222]/30'
-                            : 'bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100'
+                            : 'bg-white text-[#5A524C] border-[#D9CBB4] hover:bg-[#F2E9DA]'
                         }`}
                       >
                         {schedule.hasBreak
@@ -503,26 +503,26 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                     {schedule.hasBreak && (
                       <div className="grid grid-cols-2 gap-3 pt-1">
                         <div>
-                          <label className="block text-[11px] text-zinc-500 mb-0.5">
+                          <label className="block text-[11px] text-[#7A7169] mb-0.5">
                             {t.breakStartLabel}
                           </label>
                           <input
                             type="time"
                             value={schedule.breakStart || '12:30'}
                             onChange={(e) => handleBreakTimeChange(meta.day, 'breakStart', e.target.value)}
-                            className="w-full bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 font-mono focus:outline-none focus:border-[#9A7222]"
+                            className="w-full bg-white border border-[#CCBA9E] rounded-lg px-2.5 py-1.5 text-xs text-[#11100E] font-mono focus:outline-none focus:border-[#9A7222]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] text-zinc-500 mb-0.5">
+                          <label className="block text-[11px] text-[#7A7169] mb-0.5">
                             {t.breakEndLabel}
                           </label>
                           <input
                             type="time"
                             value={schedule.breakEnd || '13:30'}
                             onChange={(e) => handleBreakTimeChange(meta.day, 'breakEnd', e.target.value)}
-                            className="w-full bg-white border border-zinc-300 rounded-lg px-2.5 py-1.5 text-xs text-zinc-900 font-mono focus:outline-none focus:border-[#9A7222]"
+                            className="w-full bg-white border border-[#CCBA9E] rounded-lg px-2.5 py-1.5 text-xs text-[#11100E] font-mono focus:outline-none focus:border-[#9A7222]"
                           />
                         </div>
                       </div>
@@ -530,9 +530,9 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="pt-3 flex items-center justify-between text-xs text-zinc-500">
+                <div className="pt-3 flex items-center justify-between text-xs text-[#7A7169]">
                   <div className="flex items-center gap-2">
-                    <AlertCircle className="w-3.5 h-3.5 text-zinc-400" />
+                    <AlertCircle className="w-3.5 h-3.5 text-[#7A7169]" />
                     <span>
                       {lang === 'pt'
                         ? 'Clientes não poderão selecionar este dia no portal.'
@@ -555,12 +555,12 @@ export const WeeklyScheduleManager: React.FC<WeeklyScheduleManagerProps> = ({
       </div>
 
       {/* Bottom Save Action Bar */}
-      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md border border-zinc-200 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-4">
-        <div className="text-xs text-zinc-600">
-          <span className="font-semibold text-zinc-900 block">
+      <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md border border-[#D9CBB4] rounded-2xl p-4 shadow-lg flex items-center justify-between gap-4">
+        <div className="text-xs text-[#5A524C]">
+          <span className="font-semibold text-[#11100E] block">
             {openDaysCount} {lang === 'pt' ? 'dias com agenda aberta' : 'días con agenda abierta'}
           </span>
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-[11px] text-[#7A7169]">
             {totalWeeklyHours.toFixed(1)} {t.hoursPerWeek}
           </span>
         </div>
