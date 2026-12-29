@@ -271,9 +271,15 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
     setErrorMessage(null);
 
     try {
+      const token = typeof window !== 'undefined' ? localStorage.getItem('glow_pro_auth_token_v3') : null;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch('/api/ai/reply-client', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           clientMessage: clientMessage.trim(),
           scenario,
@@ -352,7 +358,7 @@ export const AiClientAssistant: React.FC<AiClientAssistantProps> = ({
                 <span>{lang === 'pt' ? 'Agente de IA Oficial' : 'Agente de IA Oficial'}</span>
               </span>
               <span className="text-[10px] text-zinc-300 bg-white/10 px-2 py-0.5 rounded-full">
-                Gemini 3.8 Flash
+                Gemini 2.5 Flash
               </span>
               <span className="text-[10px] text-zinc-300 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                 {profile.businessName}

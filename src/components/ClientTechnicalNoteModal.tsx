@@ -354,7 +354,7 @@ export const ClientTechnicalNoteModal: React.FC<ClientTechnicalNoteModalProps> =
             {[
               { id: 'lashes', label: t.lashTabLabel, icon: Eye, color: 'text-[#9A7222]' },
               { id: 'makeup', label: t.makeupTabLabel, icon: Palette, color: 'text-rose-600' },
-              { id: 'nails', label: t.nailTabLabel, icon: Sparkles, color: 'text-purple-600' },
+              { id: 'nails', label: t.nailsTabLabel, icon: Sparkles, color: 'text-purple-600' },
               { id: 'brows', label: t.browsTabLabel, icon: Tag, color: 'text-indigo-600' },
               { id: 'preferences', label: t.preferencesTabLabel, icon: Heart, color: 'text-red-500' }
             ].map((tab) => {

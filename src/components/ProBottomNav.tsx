@@ -1,6 +1,6 @@
 import React from 'react';
 import { ProTab, AppLanguage } from '../types';
-import { Calendar, Scissors, MessageSquare, Instagram } from 'lucide-react';
+import { Calendar, Scissors, MessageSquare, Store } from 'lucide-react';
 import { TRANSLATIONS } from '../utils/i18n';
 
 interface ProBottomNavProps {
@@ -40,8 +40,8 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
     },
     {
       id: 'social_profile',
-      label: t.navSocial,
-      icon: <Instagram className="w-5 h-5" />
+      label: lang === 'pt' ? 'Meu Estúdio' : lang === 'es' ? 'Mi Estudio' : 'My Studio',
+      icon: <Store className="w-5 h-5" />
     }
   ];
 
@@ -54,14 +54,14 @@ export const ProBottomNav: React.FC<ProBottomNavProps> = ({
             <button
               key={item.id}
               onClick={() => onSelectTab(item.id)}
-              className={`flex-1 flex flex-col items-center justify-center h-full min-w-[56px] relative transition-colors ${
+              className={`btn-tactile flex-1 flex flex-col items-center justify-center h-full min-w-[56px] relative ${
                 isActive ? 'text-[#9A7222]' : 'text-[#7A7169] hover:text-[#11100E]'
               }`}
             >
               <div className="relative">
                 {item.icon}
                 {item.badge !== undefined && (
-                  <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#9A7222] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  <span className="tabular-nums absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/40 text-[9px] font-bold flex items-center justify-center shadow-xs">
                     {item.badge}
                   </span>
                 )}

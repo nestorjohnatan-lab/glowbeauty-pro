@@ -1,9 +1,18 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { SalonPhoto } from '../../types';
 
 interface EditorialPortfolioProps {
+  photos?: SalonPhoto[];
   onBookClick: () => void;
 }
+
+const BENTO_SPANS = [
+  'col-span-1 row-span-2',
+  'col-span-1 row-span-1',
+  'col-span-1 row-span-1',
+  'col-span-1 md:col-span-2 row-span-1'
+];
 
 const GALLERY_ITEMS = [
   {
@@ -32,7 +41,23 @@ const GALLERY_ITEMS = [
   }
 ];
 
-export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookClick }) => {
+const PHOTO_CATEGORY_LABEL: Record<string, string> = {
+  espaco: 'O Estúdio',
+  resultados: 'Resultados',
+  detalhes: 'Detalhes'
+};
+
+export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ photos, onBookClick }) => {
+  const items =
+    photos && photos.length > 0
+      ? photos.map((p, idx) => ({
+          title: p.title || 'Estúdio & Resultados',
+          category: (p.category && PHOTO_CATEGORY_LABEL[p.category]) || 'Resultados',
+          imageUrl: p.url,
+          span: BENTO_SPANS[idx % BENTO_SPANS.length]
+        }))
+      : GALLERY_ITEMS;
+
   return (
     <section id="galeria" className="py-24 bg-[#F2E9DA] border-t border-[#E4D8C4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -57,7 +82,7 @@ export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookCl
             </p>
             <button
               onClick={onBookClick}
-              className="px-6 py-2.5 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+              className="btn-tactile px-6 py-2.5 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-semibold uppercase tracking-[0.18em]"
             >
               Agendar Atendimento Online
             </button>
@@ -66,10 +91,10 @@ export const EditorialPortfolio: React.FC<EditorialPortfolioProps> = ({ onBookCl
 
         {/* Gallery Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 auto-rows-[260px]">
-          {GALLERY_ITEMS.map((item, idx) => (
+          {items.map((item, idx) => (
             <div
               key={idx}
-              className={`relative overflow-hidden group bg-[#E4D8C4] border border-[#D9CBB4] shadow-sm hover:shadow-xl transition-all ${item.span}`}
+              className={`card-editorial relative overflow-hidden group bg-[#E4D8C4] border border-[#D9CBB4] hover:border-[#C9A24D]/60 shadow-xs hover:shadow-lg ${item.span}`}
             >
               <img
                 src={item.imageUrl}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   BeautyProProfile,
   BeautyService,
@@ -35,7 +35,8 @@ import {
   cleanPhoneNumber,
   buildWhatsAppUrl,
   generateClientBookingMessageForPro,
-  formatFriendlyDate
+  formatFriendlyDate,
+  downloadIcsCalendar
 } from '../utils/whatsapp';
 import { AppTutorialModal } from './AppTutorialModal';
 import { EditorialNavbar } from './editorial/EditorialNavbar';
@@ -197,6 +198,32 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
   // Created appointment result state
   const [bookedAppointment, setBookedAppointment] = useState<Appointment | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [occupiedSlots, setOccupiedSlots] = useState<{ time: string; durationMinutes: number }[]>([]);
+
+  const fetchOccupiedSlots = useCallback(async (dateStr: string, signal?: AbortSignal) => {
+    if (!dateStr) return;
+    try {
+      const res = await fetch(`/api/public/occupied-slots?date=${encodeURIComponent(dateStr)}`, { signal });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          setOccupiedSlots(data);
+        }
+      }
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        setOccupiedSlots([]);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (step < 2 || !selectedDate) return;
+    const controller = new AbortController();
+    fetchOccupiedSlots(selectedDate, controller.signal);
+    return () => controller.abort();
+  }, [step, selectedDate, fetchOccupiedSlots]);
 
   // Generate 14 next days for date picker with weekly schedule validation
   const availableDates = useMemo(() => {
@@ -260,12 +287,23 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
       breakEndMin = beh * 60 + (bem || 0);
     }
 
-    // Existing booked slots for this date
-    const bookedTimes = new Set(
-      existingAppointments
+    // Existing booked ranges for this date (server occupied slots + local state)
+    const toMinutes = (hhmm: string) => {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + (m || 0);
+    };
+    const occupiedRanges = [
+      ...occupiedSlots.map((slot) => {
+        const s = toMinutes(slot.time);
+        return { start: s, end: s + (Number(slot.durationMinutes) || 60) };
+      }),
+      ...existingAppointments
         .filter((apt) => apt.date === selectedDate && apt.status !== 'cancelled')
-        .map((apt) => apt.time)
-    );
+        .map((apt) => {
+          const s = toMinutes(apt.time);
+          return { start: s, end: s + (Number(apt.durationMinutes) || 60) };
+        })
+    ];
 
     const slots: string[] = [];
     for (let current = startMinutes; current + stepDuration <= endMinutes; current += intervalStep) {
@@ -293,7 +331,10 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
         }
       }
 
-      if (!bookedTimes.has(timeStr)) {
+      const hasOverlap = occupiedRanges.some(
+        (occ) => current < occ.end && currentEnd > occ.start
+      );
+      if (!hasOverlap) {
         slots.push(timeStr);
       }
     }
@@ -306,7 +347,8 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
     profile.workingDays,
     profile.workingHours,
     profile.slotDurationMinutes,
-    existingAppointments
+    existingAppointments,
+    occupiedSlots
   ]);
 
   // Modal for viewing full service detail
@@ -357,6 +399,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
     }
 
     setIsSubmitting(true);
+    setBookingError(null);
     const fullPhone = cleanPhoneNumber(`${countryDial}${phoneRaw}`);
 
     const newAptData: Partial<Appointment> = {
@@ -380,17 +423,17 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
       const created = await onBookAppointment(newAptData);
       if (created) {
         setBookedAppointment(created);
-      } else {
-        setBookedAppointment({
-          ...newAptData,
-          id: `apt-${Date.now()}`,
-          createdAt: new Date().toISOString()
-        } as Appointment);
+        setStep(4);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      setStep(4);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
-      console.error('Booking failed', err);
+    } catch (err: any) {
+      setBookingError(
+        err?.message ||
+          (lang === 'pt'
+            ? 'Não foi possível concluir o agendamento. Verifique o horário e tente novamente.'
+            : 'No se pudo completar la reserva. Verifica el horario e intenta nuevamente.')
+      );
+      fetchOccupiedSlots(selectedDate);
     } finally {
       setIsSubmitting(false);
     }
@@ -406,41 +449,6 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
     if (!profile.whatsapp || !proWhatsAppMessage) return '';
     return buildWhatsAppUrl(profile.whatsapp, proWhatsAppMessage);
   }, [profile.whatsapp, proWhatsAppMessage]);
-
-  const downloadIcsCalendar = (apt: Appointment, pro: BeautyProProfile) => {
-    const [startH, startM] = apt.time.split(':').map(Number);
-    const dur = apt.durationMinutes || 60;
-    const endMinutesTotal = startH * 60 + startM + dur;
-    const endH = Math.floor(endMinutesTotal / 60);
-    const endM = endMinutesTotal % 60;
-
-    const dateClean = apt.date.replace(/-/g, '');
-    const startTimeClean = `${String(startH).padStart(2, '0')}${String(startM).padStart(2, '0')}00`;
-    const endTimeClean = `${String(endH).padStart(2, '0')}${String(endM).padStart(2, '0')}00`;
-
-    const icsContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Glow Beauty Pro//PT-BR',
-      'BEGIN:VEVENT',
-      `SUMMARY:${apt.serviceName} - ${pro.businessName}`,
-      `DESCRIPTION:Atendimento com ${pro.name}. Valor: R$ ${apt.price}`,
-      `LOCATION:${pro.address}, ${pro.city}`,
-      `DTSTART:${dateClean}T${startTimeClean}`,
-      `DTEND:${dateClean}T${endTimeClean}`,
-      'STATUS:CONFIRMED',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n');
-
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = window.URL.createObjectURL(blob);
-    link.setAttribute('download', `agendamento-${apt.date}.ics`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const handleBookClick = () => {
     const el = document.getElementById('servicios');
@@ -488,6 +496,7 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
         />
 
         <EditorialPortfolio
+          photos={profile.salonPhotos}
           onBookClick={handleBookClick}
         />
       </main>
@@ -895,6 +904,12 @@ export const ClientPublicPortal: React.FC<ClientPublicPortalProps> = ({
                 </div>
               )}
             </div>
+
+            {bookingError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                {bookingError}
+              </div>
+            )}
 
             {/* Confirm Submit Button */}
             <div className="pt-2">

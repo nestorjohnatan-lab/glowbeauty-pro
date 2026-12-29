@@ -84,7 +84,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
 
           <button
             onClick={onBookClick}
-            className="px-6 py-2.5 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs font-semibold uppercase tracking-[0.15em] transition-all shadow-xs active:scale-[0.98]"
+            className="btn-tactile px-6 py-2.5 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs font-semibold uppercase tracking-[0.15em] shadow-xs"
           >
             Agendar Horário
           </button>
@@ -94,7 +94,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
         <div className="flex sm:hidden items-center gap-2">
           <button
             onClick={onBookClick}
-            className="px-3.5 py-1.5 rounded-none bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/40 text-[11px] font-semibold uppercase tracking-[0.12em]"
+            className="btn-tactile px-3.5 py-1.5 rounded-none bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/40 text-[11px] font-semibold uppercase tracking-[0.12em]"
           >
             Agendar
           </button>

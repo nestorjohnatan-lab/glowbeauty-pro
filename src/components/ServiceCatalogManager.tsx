@@ -193,29 +193,29 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
 
   return (
     <div className="space-y-6 pb-24">
-      {/* Top Banner - Luxurious Gold, Black & Light Gray */}
-      <div className="bg-gradient-to-r from-white via-zinc-50 to-amber-50/50 border border-[#9A7222]/30/70 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Top Banner - Beige, Black & Gold */}
+      <div className="bg-gradient-to-r from-[#FAF6EE] via-[#FAF6EE] to-[#F2E9DA] border border-[#D9CBB4] rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
-              <span>{lang === 'pt' ? 'Catálogo & Fotos em Alta Definição' : 'Fotos HD'}</span>
+              <span>{lang === 'pt' ? 'Catálogo & Preços' : lang === 'es' ? 'Catálogo y Precios' : 'Catalog & Pricing'}</span>
             </span>
-            <span className="text-xs text-zinc-500 font-medium">
-              {services.length} {lang === 'pt' ? 'procedimentos ativos' : 'servicios activos'}
+            <span className="tabular-nums text-xs text-[#5A524C] font-medium">
+              {services.length} {lang === 'pt' ? 'procedimentos cadastrados' : lang === 'es' ? 'servicios registrados' : 'services listed'}
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-serif font-bold text-zinc-950">
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#11100E]">
             {t.servicesManagerTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
+          <p className="text-xs sm:text-sm text-[#5A524C] mt-0.5">
             {t.servicesManagerSub}
           </p>
         </div>
 
         <button
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-sm shadow-md shadow-amber-500/20 transition-transform active:scale-95 shrink-0"
+          className="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 font-bold text-sm shadow-sm shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>{t.addServiceBtn}</span>
@@ -228,11 +228,11 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
           onClick={() => setSelectedFilterCategory('todos')}
           className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
             selectedFilterCategory === 'todos'
-              ? 'bg-[#9A7222] text-white font-bold shadow-xs'
-              : 'bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200'
+              ? 'btn-tactile bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'btn-tactile bg-[#FAF6EE] text-[#5A524C] hover:bg-[#F2E9DA] border border-[#D9CBB4]'
           }`}
         >
-          {getCategoryLabel('todos', lang)} ({services.length})
+          <span className="tabular-nums">{getCategoryLabel('todos', lang)} ({services.length})</span>
         </button>
         {CATEGORIES.map((cat) => {
           const count = services.filter((s) => s.category === cat.id).length;
@@ -240,15 +240,15 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
             <button
               key={cat.id}
               onClick={() => setSelectedFilterCategory(cat.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition-colors ${
+              className={`btn-tactile px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 ${
                 selectedFilterCategory === cat.id
-                  ? 'bg-[#9A7222] text-white font-bold shadow-xs'
-                  : 'bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200'
+                  ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+                  : 'bg-[#FAF6EE] text-[#5A524C] hover:bg-[#F2E9DA] border border-[#D9CBB4]'
               }`}
             >
               <span>{cat.icon}</span>
               <span>{getCategoryLabel(cat.id, lang)}</span>
-              <span className="opacity-70 text-[10px]">({count})</span>
+              <span className="tabular-nums opacity-70 text-[10px]">({count})</span>
             </button>
           );
         })}
@@ -259,8 +259,8 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
         {filteredServices.map((service) => (
           <div
             key={service.id}
-            className={`group bg-white border rounded-2xl overflow-hidden transition-all duration-200 flex flex-col justify-between hover:border-[#9A7222]/40 shadow-xs hover:shadow-md ${
-              service.isActive ? 'border-zinc-200' : 'border-zinc-200 opacity-60'
+            className={`card-editorial group bg-[#FAF6EE] border rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#9A7222] shadow-xs hover:shadow-md ${
+              service.isActive ? 'border-[#D9CBB4]' : 'border-[#D9CBB4] opacity-60'
             }`}
           >
             <div>
@@ -285,7 +285,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setQuickPhotoServiceId(quickPhotoServiceId === service.id ? null : service.id)}
-                  className="absolute bottom-3 right-3 p-1.5 rounded-lg bg-white/95 hover:bg-white text-zinc-900 border border-zinc-200 backdrop-blur-md shadow-sm transition-transform active:scale-95 flex items-center gap-1 text-[11px] font-medium"
+                  className="btn-tactile absolute bottom-3 right-3 p-1.5 rounded-lg bg-[#FAF6EE]/95 hover:bg-white text-[#11100E] border border-[#D9CBB4] backdrop-blur-md shadow-sm flex items-center gap-1 text-[11px] font-medium"
                   title="Trocar foto rapidamente"
                 >
                   <Camera className="w-3.5 h-3.5 text-[#9A7222]" />
@@ -293,14 +293,14 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                 </button>
 
                 {/* Price Tag in Brazilian Reais with Gold styling */}
-                <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full border border-[#9A7222]/30 text-[#9A7222] font-bold text-sm shadow-sm">
+                <div className="tabular-nums absolute bottom-3 left-3 bg-[#11100E]/90 backdrop-blur-md px-3 py-1 rounded-full border border-[#C9A24D]/45 text-[#E6C280] font-bold text-sm shadow-sm">
                   {formatPrice(service.price, profile.currency, lang)}
                 </div>
 
                 {/* Duration & Category Badge */}
                 <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-black/70 backdrop-blur-md text-white flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-amber-400" />
+                  <span className="tabular-nums px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#11100E]/75 backdrop-blur-md text-white flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-[#E6C280]" />
                     {service.durationMinutes} min
                   </span>
                   {service.popular && (

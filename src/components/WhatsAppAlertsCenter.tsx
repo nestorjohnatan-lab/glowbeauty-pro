@@ -69,7 +69,12 @@ export const WhatsAppAlertsCenter: React.FC<WhatsAppAlertsCenterProps> = ({
 
       // Flag for maintenance if within range of suggested cycle
       if (diffDays >= cycleDays - 3 && diffDays <= cycleDays + 15) {
-        const messageText = generateMaintenanceAlertMessage(apt, profile, srv, lang);
+        const bookingUrl =
+          profile.customShareLink ||
+          (typeof window !== 'undefined'
+            ? `${window.location.origin}${window.location.pathname}?view=client&pro=${profile.slug || 'studio'}`
+            : `https://meustudio.com.br/${profile.slug || 'studio'}`);
+        const messageText = generateMaintenanceAlertMessage(apt, profile, diffDays, bookingUrl, srv, lang);
         const whatsappUrl = buildWhatsAppUrl(apt.clientWhatsapp, messageText);
 
         list.push({

@@ -8,6 +8,14 @@ interface EditorialHeroProps {
 }
 
 export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookClick }) => {
+  const initials = (profile.name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('') || 'GB';
+
   return (
     <section id="hero" className="relative overflow-hidden pt-8 pb-16 md:pt-16 md:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -34,7 +42,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
             {/* Metrics / Social Proof */}
             <div className="grid grid-cols-2 gap-6 pt-2 max-w-md border-y border-[#E4D8C4] py-4">
               <div>
-                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E]">
+                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E] tabular-nums">
                   2+ anos
                 </span>
                 <span className="text-xs text-[#7A7169] tracking-wide">
@@ -42,7 +50,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
                 </span>
               </div>
               <div>
-                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E]">
+                <span className="block text-2xl sm:text-3xl font-serif font-bold text-[#11100E] tabular-nums">
                   275+ clientes
                 </span>
                 <span className="text-xs text-[#7A7169] tracking-wide">
@@ -60,7 +68,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   onClick={onBookClick}
-                  className="px-8 py-4 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/40 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] transition-all shadow-md hover:shadow-lg active:scale-[0.98] flex items-center gap-3"
+                  className="btn-tactile px-8 py-4 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] shadow-sm hover:shadow-md flex items-center gap-3"
                 >
                   <span>Agendar Horário</span>
                   <ArrowRight className="w-4 h-4" />
@@ -68,7 +76,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
 
                 <a
                   href="#servicios"
-                  className="px-6 py-4 border border-[#11100E]/20 hover:border-[#9A7222] hover:text-[#9A7222] text-[#11100E] text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] transition-colors"
+                  className="btn-tactile px-6 py-4 border border-[#11100E]/20 hover:border-[#9A7222] hover:text-[#9A7222] text-[#11100E] text-xs sm:text-sm font-semibold uppercase tracking-[0.18em]"
                 >
                   Conhecer Serviços
                 </a>
@@ -102,7 +110,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({ profile, onBookCli
                 <div className="flex items-center gap-2">
                   <div className="flex -space-x-2 overflow-hidden">
                     <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#9A7222] text-white flex items-center justify-center text-[10px] font-bold">
-                      VB
+                      {initials}
                     </span>
                     <span className="inline-block h-7 w-7 rounded-full ring-2 ring-white bg-[#C9A24D] text-white flex items-center justify-center text-[10px] font-bold">
                       ✨

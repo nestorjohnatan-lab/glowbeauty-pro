@@ -61,7 +61,8 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
             </div>
 
             <p className="text-sm text-[#5A524C] leading-relaxed max-w-xl">
-              Cada atendimento é pensado para ser um momento de autocuidado, tranquilidade e sofisticação, onde a excelência técnica se une ao carinho de um serviço exclusivo.
+              {profile.bio?.trim() ||
+                'Cada atendimento é pensado para ser um momento de autocuidado, tranquilidade e sofisticação, onde a excelência técnica se une ao carinho de um serviço exclusivo.'}
             </p>
 
             {/* 6 Pillars Grid */}
@@ -100,8 +101,11 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
           <div className="lg:col-span-5 relative">
             <div className="relative overflow-hidden rounded-2xl shadow-xl border border-[#D9CBB4] aspect-[4/5] bg-[#E4D8C4]">
               <img
-                src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=900&auto=format&fit=crop&q=80"
-                alt="Studio Interior"
+                src={
+                  profile.coverUrl ||
+                  'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=900&auto=format&fit=crop&q=80'
+                }
+                alt={profile.businessName || 'Studio Interior'}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />

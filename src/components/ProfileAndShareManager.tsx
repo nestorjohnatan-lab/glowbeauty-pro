@@ -9,7 +9,8 @@ import {
   BankPaymentDetails,
   PixKeyType,
   BankAccountType,
-  PaymentPreferenceMethod
+  PaymentPreferenceMethod,
+  ProTab
 } from '../types';
 import {
   Share2,
@@ -42,7 +43,10 @@ import {
   RefreshCw,
   MessageSquare,
   Wand2,
-  Store
+  Store,
+  Scissors,
+  KeyRound,
+  LogOut
 } from 'lucide-react';
 import { TRANSLATIONS, formatPrice } from '../utils/i18n';
 import { buildWhatsAppUrl, cleanPhoneNumber, formatBankPaymentDetails } from '../utils/whatsapp';
@@ -70,8 +74,13 @@ interface ProfileAndShareManagerProps {
   profile: BeautyProProfile;
   onUpdateProfile: (updates: Partial<BeautyProProfile>) => void;
   onPreviewClientView: () => void;
+  onNavigateTab?: (tab: ProTab) => void;
   lang?: AppLanguage;
   onOpenTutorial?: (tab?: 'pro' | 'client') => void;
+  authEmail?: string | null;
+  authToken?: string | null;
+  onCredentialsUpdated?: (token: string, email: string) => void;
+  onLogout?: () => void;
 }
 
 const CURRENCIES: { code: CurrencyCode; label: string }[] = [
@@ -123,13 +132,87 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
   profile,
   onUpdateProfile,
   onPreviewClientView,
+  onNavigateTab,
   lang = 'pt',
-  onOpenTutorial
+  onOpenTutorial,
+  authEmail,
+  authToken,
+  onCredentialsUpdated,
+  onLogout
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.pt;
 
   // Active sub-tab in manager
-  const [activeTab, setActiveTab] = useState<'profile' | 'payments' | 'schedule' | 'space_photos' | 'highlights' | 'share' | 'tutorials'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'payments' | 'schedule' | 'space_photos' | 'highlights' | 'share' | 'tutorials' | 'security'>('profile');
+
+  // Security & Credentials Form State
+  const [credEmail, setCredEmail] = useState(authEmail || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [credSaving, setCredSaving] = useState(false);
+  const [credError, setCredError] = useState<string | null>(null);
+  const [credSuccess, setCredSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authEmail) setCredEmail(authEmail);
+  }, [authEmail]);
+
+  const handleUpdateCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredError(null);
+    setCredSuccess(null);
+
+    if (!currentPassword) {
+      setCredError(lang === 'pt' ? 'Informe sua senha atual.' : 'Ingresa tu contraseña actual.');
+      return;
+    }
+    if (newPassword && newPassword.length < 8) {
+      setCredError(lang === 'pt' ? 'A nova senha deve ter pelo menos 8 caracteres.' : 'La nueva contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (newPassword && newPassword !== confirmNewPassword) {
+      setCredError(lang === 'pt' ? 'As novas senhas não coincidem.' : 'Las nuevas contraseñas no coinciden.');
+      return;
+    }
+    if (!credEmail.trim() && !newPassword) {
+      setCredError(lang === 'pt' ? 'Informe um novo e-mail ou nova senha.' : 'Indica un nuevo email o nueva contraseña.');
+      return;
+    }
+
+    setCredSaving(true);
+    try {
+      const res = await fetch('/api/auth/credentials', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+        },
+        body: JSON.stringify({
+          email: credEmail.trim() || undefined,
+          currentPassword,
+          newPassword: newPassword || undefined
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Error actualizando credenciales');
+      }
+      onCredentialsUpdated?.(data.token, data.email);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setCredSuccess(
+        lang === 'pt'
+          ? 'Credenciais atualizadas com sucesso!'
+          : 'Credenciales actualizadas exitosamente.'
+      );
+    } catch (err: any) {
+      setCredError(err?.message || 'Error al actualizar credenciales');
+    } finally {
+      setCredSaving(false);
+    }
+  };
 
   // Handler for saving weekly availability schedule
   const handleSaveWeeklySchedule = (newWeeklySchedule: DaySchedule[], newSlotDuration: number) => {
@@ -723,128 +806,200 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
         </div>
       )}
 
-      {/* Top Banner - Luxurious Gold, Black & Light Gray */}
-      <div className="bg-gradient-to-r from-white via-zinc-50 to-amber-50/50 border border-[#9A7222]/30/70 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Top Banner - Guided Studio Control Center (Beige, Black & Gold) */}
+      <div className="bg-gradient-to-r from-[#FAF6EE] via-[#FAF6EE] to-[#F2E9DA] border border-[#D9CBB4] rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
-              <span>{lang === 'pt' ? 'Design Dourado, Preto & Cinza' : 'Diseño Dorado, Negro & Gris'}</span>
+              <Store className="w-3.5 h-3.5 text-[#9A7222]" />
+              <span>{lang === 'pt' ? 'Painel do Estúdio' : lang === 'es' ? 'Panel de Mi Estudio' : 'Studio Control Center'}</span>
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-serif font-bold text-zinc-950">
-            {t.profileManagerTitle}
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#11100E]">
+            {lang === 'pt' ? 'Meu Estúdio & Configurações' : lang === 'es' ? 'Mi Estudio y Configuración' : 'My Studio & Settings'}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
-            {t.profileManagerSub}
+          <p className="text-xs sm:text-sm text-[#5A524C] mt-0.5">
+            {lang === 'pt'
+              ? 'Edite seus dados, serviços, horários e página de agendamento em poucos cliques.'
+              : lang === 'es'
+                ? 'Edita tus datos, servicios, horarios y página de reservas paso a paso, sin complicaciones.'
+                : 'Edit your details, services, hours, and booking page step by step.'}
           </p>
         </div>
 
         <button
           onClick={onPreviewClientView}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200 text-xs font-semibold shadow-xs transition-colors hover:border-[#9A7222]/40"
+          className="btn-tactile inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-semibold shadow-xs shrink-0"
         >
-          <Eye className="w-4 h-4 text-[#9A7222]" />
+          <Eye className="w-4 h-4 text-[#E6C280]" />
           <span>{t.previewClientBtn}</span>
         </button>
       </div>
 
-      {/* Tabs Menu */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto no-scrollbar">
+      {/* Quick Actions Grid for Beginners */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {onNavigateTab && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab('services')}
+            className="card-editorial btn-tactile text-left p-4 rounded-2xl bg-[#FAF6EE] border border-[#D9CBB4] hover:border-[#9A7222] shadow-2xs space-y-2"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#11100E] text-[#E6C280] flex items-center justify-center">
+              <Scissors className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#11100E]">
+                {lang === 'pt' ? '1. Serviços & Preços' : lang === 'es' ? '1. Servicios y Precios' : '1. Services & Pricing'}
+              </p>
+              <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+                {lang === 'pt' ? 'Criar, editar valores e fotos' : lang === 'es' ? 'Crear, editar precios y fotos' : 'Add, edit prices & photos'}
+              </p>
+            </div>
+          </button>
+        )}
+
         <button
+          type="button"
           onClick={() => setActiveTab('profile')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'profile'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'profile' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Perfil & Dados' : 'Perfil & Datos'}</span>
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Store className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '2. Dados do Estúdio' : lang === 'es' ? '2. Datos del Estudio' : '2. Studio Info'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Nome, WhatsApp e endereço' : lang === 'es' ? 'Nombre, WhatsApp y dirección' : 'Name, WhatsApp & address'}
+            </p>
+          </div>
         </button>
 
         <button
-          onClick={() => setActiveTab('payments')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'payments'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          type="button"
+          onClick={() => setActiveTab('schedule')}
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'schedule' || activeTab === 'payments' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
           }`}
         >
-          <CreditCard className="w-4 h-4" />
-          <span>{t.paymentsTab}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
-            {pixKeyVal || bankName ? '✓' : '!'}
-          </span>
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Clock className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '3. Horários & Pagos' : lang === 'es' ? '3. Horarios y Pagos' : '3. Hours & Payments'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Dias abertos, PIX e sinal' : lang === 'es' ? 'Días de atención y cobros' : 'Open days & payment setup'}
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('share')}
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'share' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
+          }`}
+        >
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Share2 className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '4. Enviar às Clientes' : lang === 'es' ? '4. Compartir Página' : '4. Share Booking Page'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Copiar link de agendamento' : lang === 'es' ? 'Copiar enlace para clientas' : 'Copy your booking link'}
+            </p>
+          </div>
+        </button>
+      </div>
+
+      {/* Simplified Non-Social Tabs Menu */}
+      <div className="flex items-center gap-2 border-b border-[#D9CBB4] pb-2.5 overflow-x-auto no-scrollbar">
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'profile'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
+          }`}
+        >
+          <Store className="w-4 h-4" />
+          <span>{lang === 'pt' ? 'Dados do Estúdio' : lang === 'es' ? 'Datos del Estudio' : 'Studio Info'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('schedule')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'schedule'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Clock className="w-4 h-4" />
           <span>{t.weeklyScheduleTab}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span className="tabular-nums px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
             {profile.weeklySchedule ? profile.weeklySchedule.filter((s) => s.isOpen).length : (profile.workingDays?.length || 6)}d
           </span>
         </button>
 
         <button
+          onClick={() => setActiveTab('payments')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'payments'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
+          }`}
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>{t.paymentsTab}</span>
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
+            {pixKeyVal || bankName ? '✓' : '!'}
+          </span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('space_photos')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'space_photos'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Camera className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Fotos do Salão & Espaço' : 'Fotos del Salón'}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span>{lang === 'pt' ? 'Fotos do Estúdio' : lang === 'es' ? 'Fotos del Estudio' : 'Studio Photos'}</span>
+          <span className="tabular-nums px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
             {salonPhotos.length}
           </span>
         </button>
 
         <button
-          onClick={() => setActiveTab('highlights')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'highlights'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Destaques Stories' : 'Historias Destacadas'}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
-            {highlights.length}
-          </span>
-        </button>
-
-        <button
           onClick={() => setActiveTab('share')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'share'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Share2 className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Divulgar Link na Bio' : 'Compartir Link'}</span>
+          <span>{lang === 'pt' ? 'Compartilhar Página' : lang === 'es' ? 'Compartir Página' : 'Share Page'}</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('tutorials')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'tutorials'
-              ? 'bg-gradient-to-r from-[#9A7222] to-[#7D5B18] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          onClick={() => setActiveTab('security')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'security'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Tutoriais & Guias' : lang === 'es' ? 'Tutoriales & Guías' : 'Tutorials & Guides'}</span>
+          <KeyRound className="w-4 h-4" />
+          <span>{lang === 'pt' ? 'Segurança' : lang === 'es' ? 'Seguridad' : 'Security'}</span>
         </button>
       </div>
 
@@ -2439,6 +2594,116 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          <form onSubmit={handleUpdateCredentials} className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4 max-w-xl">
+            <div className="flex items-center gap-2.5 border-b border-zinc-100 pb-3">
+              <div className="w-9 h-9 rounded-xl bg-[#11100E] text-[#E6C280] flex items-center justify-center">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900">
+                  {lang === 'pt' ? 'Acesso e Senha do Painel PRO' : 'Acceso y Contraseña del Panel PRO'}
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  {lang === 'pt' ? 'Altere seu e-mail ou senha de administrador.' : 'Actualiza tu email o contraseña de administrador.'}
+                </p>
+              </div>
+            </div>
+
+            {credError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {credError}
+              </div>
+            )}
+            {credSuccess && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs">
+                {credSuccess}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1">
+                {lang === 'pt' ? 'E-mail de acesso' : 'Email de acceso'}
+              </label>
+              <input
+                type="email"
+                required
+                value={credEmail}
+                onChange={(e) => setCredEmail(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1">
+                {lang === 'pt' ? 'Senha atual *' : 'Contraseña actual *'}
+              </label>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  {lang === 'pt' ? 'Nova senha (mín. 8)' : 'Nueva contraseña (mín. 8)'}
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  {lang === 'pt' ? 'Confirmar nova senha' : 'Confirmar nueva contraseña'}
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-between gap-3">
+              <button
+                type="submit"
+                disabled={credSaving}
+                className="btn-tactile px-5 py-2.5 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-bold disabled:opacity-50"
+              >
+                {credSaving
+                  ? (lang === 'pt' ? 'Salvando...' : 'Guardando...')
+                  : (lang === 'pt' ? 'Atualizar Credenciais' : 'Actualizar Credenciales')}
+              </button>
+
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="btn-tactile px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{lang === 'pt' ? 'Sair do painel' : 'Cerrar sesión'}</span>
+                </button>
+              )}
+            </div>
+          </form>
         </div>
       )}
     </div>
