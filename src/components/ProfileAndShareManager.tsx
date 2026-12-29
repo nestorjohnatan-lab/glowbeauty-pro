@@ -9,7 +9,8 @@ import {
   BankPaymentDetails,
   PixKeyType,
   BankAccountType,
-  PaymentPreferenceMethod
+  PaymentPreferenceMethod,
+  ProTab
 } from '../types';
 import {
   Share2,
@@ -42,7 +43,10 @@ import {
   RefreshCw,
   MessageSquare,
   Wand2,
-  Store
+  Store,
+  Scissors,
+  KeyRound,
+  LogOut
 } from 'lucide-react';
 import { TRANSLATIONS, formatPrice } from '../utils/i18n';
 import { buildWhatsAppUrl, cleanPhoneNumber, formatBankPaymentDetails } from '../utils/whatsapp';
@@ -70,8 +74,13 @@ interface ProfileAndShareManagerProps {
   profile: BeautyProProfile;
   onUpdateProfile: (updates: Partial<BeautyProProfile>) => void;
   onPreviewClientView: () => void;
+  onNavigateTab?: (tab: ProTab) => void;
   lang?: AppLanguage;
   onOpenTutorial?: (tab?: 'pro' | 'client') => void;
+  authEmail?: string | null;
+  authToken?: string | null;
+  onCredentialsUpdated?: (token: string, email: string) => void;
+  onLogout?: () => void;
 }
 
 const CURRENCIES: { code: CurrencyCode; label: string }[] = [
@@ -119,17 +128,121 @@ const STUDIO_PHOTO_PRESETS = [
   }
 ];
 
+const FACADE_PHOTO_PRESETS = [
+  {
+    title: 'Fachada Elegante & Vidro',
+    url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&auto=format&fit=crop&q=80'
+  },
+  {
+    title: 'Entrada Minimalista Studio',
+    url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=1200&auto=format&fit=crop&q=80'
+  },
+  {
+    title: 'Fachada Boutique Moderna',
+    url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&auto=format&fit=crop&q=80'
+  }
+];
+
+const WORKSPACE_PHOTO_PRESETS = [
+  {
+    title: 'Maca Confort & Ring Light',
+    url: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=1200&auto=format&fit=crop&q=80'
+  },
+  {
+    title: 'Cabine Individual Climatizada',
+    url: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1200&auto=format&fit=crop&q=80'
+  },
+  {
+    title: 'Studio de Atendimento Visagista',
+    url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1200&auto=format&fit=crop&q=80'
+  }
+];
+
 export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
   profile,
   onUpdateProfile,
   onPreviewClientView,
+  onNavigateTab,
   lang = 'pt',
-  onOpenTutorial
+  onOpenTutorial,
+  authEmail,
+  authToken,
+  onCredentialsUpdated,
+  onLogout
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.pt;
 
   // Active sub-tab in manager
-  const [activeTab, setActiveTab] = useState<'profile' | 'payments' | 'schedule' | 'space_photos' | 'highlights' | 'share' | 'tutorials'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'payments' | 'schedule' | 'space_photos' | 'highlights' | 'share' | 'tutorials' | 'security'>('profile');
+
+  // Security & Credentials Form State
+  const [credEmail, setCredEmail] = useState(authEmail || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [credSaving, setCredSaving] = useState(false);
+  const [credError, setCredError] = useState<string | null>(null);
+  const [credSuccess, setCredSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authEmail) setCredEmail(authEmail);
+  }, [authEmail]);
+
+  const handleUpdateCredentials = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCredError(null);
+    setCredSuccess(null);
+
+    if (!currentPassword) {
+      setCredError(lang === 'pt' ? 'Informe sua senha atual.' : 'Ingresa tu contraseña actual.');
+      return;
+    }
+    if (newPassword && newPassword.length < 8) {
+      setCredError(lang === 'pt' ? 'A nova senha deve ter pelo menos 8 caracteres.' : 'La nueva contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    if (newPassword && newPassword !== confirmNewPassword) {
+      setCredError(lang === 'pt' ? 'As novas senhas não coincidem.' : 'Las nuevas contraseñas no coinciden.');
+      return;
+    }
+    if (!credEmail.trim() && !newPassword) {
+      setCredError(lang === 'pt' ? 'Informe um novo e-mail ou nova senha.' : 'Indica un nuevo email o nueva contraseña.');
+      return;
+    }
+
+    setCredSaving(true);
+    try {
+      const res = await fetch('/api/auth/credentials', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+        },
+        body: JSON.stringify({
+          email: credEmail.trim() || undefined,
+          currentPassword,
+          newPassword: newPassword || undefined
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Error actualizando credenciales');
+      }
+      onCredentialsUpdated?.(data.token, data.email);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setCredSuccess(
+        lang === 'pt'
+          ? 'Credenciais atualizadas com sucesso!'
+          : 'Credenciales actualizadas exitosamente.'
+      );
+    } catch (err: any) {
+      setCredError(err?.message || 'Error al actualizar credenciales');
+    } finally {
+      setCredSaving(false);
+    }
+  };
 
   // Handler for saving weekly availability schedule
   const handleSaveWeeklySchedule = (newWeeklySchedule: DaySchedule[], newSlotDuration: number) => {
@@ -162,6 +275,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
   const [bio, setBio] = useState(profile.bio || '');
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl);
   const [coverUrl, setCoverUrl] = useState(profile.coverUrl);
+  const [facadePhotoUrl, setFacadePhotoUrl] = useState(profile.facadePhotoUrl || '');
+  const [workspacePhotoUrl, setWorkspacePhotoUrl] = useState(profile.workspacePhotoUrl || '');
   const [whatsapp, setWhatsapp] = useState(profile.whatsapp);
   const [instagram, setInstagram] = useState(profile.instagram || '');
   const [tiktok, setTiktok] = useState(profile.tiktok || '');
@@ -212,6 +327,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
     setBio(profile.bio || '');
     setAvatarUrl(profile.avatarUrl);
     setCoverUrl(profile.coverUrl);
+    setFacadePhotoUrl(profile.facadePhotoUrl || '');
+    setWorkspacePhotoUrl(profile.workspacePhotoUrl || '');
     setWhatsapp(profile.whatsapp);
     setInstagram(profile.instagram || '');
     setTiktok(profile.tiktok || '');
@@ -503,6 +620,54 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
     setTimeout(() => setSaveFeedback(null), 2500);
   };
 
+  const handleFacadeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          const newUrl = reader.result;
+          setFacadePhotoUrl(newUrl);
+          onUpdateProfile({ facadePhotoUrl: newUrl });
+          setSaveFeedback(lang === 'pt' ? 'Foto da fachada salva com sucesso!' : '¡Foto de la fachada guardada!');
+          setTimeout(() => setSaveFeedback(null), 2500);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSelectFacadePreset = (preset: string) => {
+    setFacadePhotoUrl(preset);
+    onUpdateProfile({ facadePhotoUrl: preset });
+    setSaveFeedback(lang === 'pt' ? 'Foto da fachada atualizada!' : '¡Foto de fachada actualizada!');
+    setTimeout(() => setSaveFeedback(null), 2500);
+  };
+
+  const handleWorkspaceUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          const newUrl = reader.result;
+          setWorkspacePhotoUrl(newUrl);
+          onUpdateProfile({ workspacePhotoUrl: newUrl });
+          setSaveFeedback(lang === 'pt' ? 'Foto do espaço de atendimento salva!' : '¡Foto del espacio guardada!');
+          setTimeout(() => setSaveFeedback(null), 2500);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSelectWorkspacePreset = (preset: string) => {
+    setWorkspacePhotoUrl(preset);
+    onUpdateProfile({ workspacePhotoUrl: preset });
+    setSaveFeedback(lang === 'pt' ? 'Foto do espaço de atendimento atualizada!' : '¡Foto del espacio actualizada!');
+    setTimeout(() => setSaveFeedback(null), 2500);
+  };
+
   const [isUploadingSpacePhoto, setIsUploadingSpacePhoto] = useState(false);
 
   const handleSpacePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -669,6 +834,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
       bio: bio.trim(),
       avatarUrl,
       coverUrl,
+      facadePhotoUrl: facadePhotoUrl.trim() || undefined,
+      workspacePhotoUrl: workspacePhotoUrl.trim() || undefined,
       whatsapp: whatsapp.trim(),
       instagram: instagram.trim(),
       tiktok: tiktok.trim(),
@@ -717,134 +884,206 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
     <div className="space-y-6 pb-24">
       {/* Toast Feedback Alert */}
       {saveFeedback && (
-        <div className="fixed top-20 right-4 z-50 bg-[#72202E] text-white text-zinc-950 font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#72202E]/30 animate-bounce">
+        <div className="fixed top-20 right-4 z-50 bg-[#9A7222] text-white text-zinc-950 font-bold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 border border-[#9A7222]/30 animate-bounce">
           <Check className="w-4 h-4 stroke-[3]" />
           <span className="text-xs">{saveFeedback}</span>
         </div>
       )}
 
-      {/* Top Banner - Luxurious Gold, Black & Light Gray */}
-      <div className="bg-gradient-to-r from-white via-zinc-50 to-amber-50/50 border border-[#72202E]/30/70 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Top Banner - Guided Studio Control Center (Beige, Black & Gold) */}
+      <div className="bg-gradient-to-r from-[#FAF6EE] via-[#FAF6EE] to-[#F2E9DA] border border-[#D9CBB4] rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#72202E]/10 text-[#72202E] border border-[#72202E]/30 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#72202E]" />
-              <span>{lang === 'pt' ? 'Design Dourado, Preto & Cinza' : 'Diseño Dorado, Negro & Gris'}</span>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30 flex items-center gap-1.5">
+              <Store className="w-3.5 h-3.5 text-[#9A7222]" />
+              <span>{lang === 'pt' ? 'Painel do Estúdio' : lang === 'es' ? 'Panel de Mi Estudio' : 'Studio Control Center'}</span>
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-serif font-bold text-zinc-950">
-            {t.profileManagerTitle}
+          <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#11100E]">
+            {lang === 'pt' ? 'Meu Estúdio & Configurações' : lang === 'es' ? 'Mi Estudio y Configuración' : 'My Studio & Settings'}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-0.5">
-            {t.profileManagerSub}
+          <p className="text-xs sm:text-sm text-[#5A524C] mt-0.5">
+            {lang === 'pt'
+              ? 'Edite seus dados, serviços, horários e página de agendamento em poucos cliques.'
+              : lang === 'es'
+                ? 'Edita tus datos, servicios, horarios y página de reservas paso a paso, sin complicaciones.'
+                : 'Edit your details, services, hours, and booking page step by step.'}
           </p>
         </div>
 
         <button
           onClick={onPreviewClientView}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-900 border border-zinc-200 text-xs font-semibold shadow-xs transition-colors hover:border-[#72202E]/40"
+          className="btn-tactile inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-semibold shadow-xs shrink-0"
         >
-          <Eye className="w-4 h-4 text-[#72202E]" />
+          <Eye className="w-4 h-4 text-[#E6C280]" />
           <span>{t.previewClientBtn}</span>
         </button>
       </div>
 
-      {/* Tabs Menu */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto no-scrollbar">
+      {/* Quick Actions Grid for Beginners */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {onNavigateTab && (
+          <button
+            type="button"
+            onClick={() => onNavigateTab('services')}
+            className="card-editorial btn-tactile text-left p-4 rounded-2xl bg-[#FAF6EE] border border-[#D9CBB4] hover:border-[#9A7222] shadow-2xs space-y-2"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#11100E] text-[#E6C280] flex items-center justify-center">
+              <Scissors className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-bold text-[#11100E]">
+                {lang === 'pt' ? '1. Serviços & Preços' : lang === 'es' ? '1. Servicios y Precios' : '1. Services & Pricing'}
+              </p>
+              <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+                {lang === 'pt' ? 'Criar, editar valores e fotos' : lang === 'es' ? 'Crear, editar precios y fotos' : 'Add, edit prices & photos'}
+              </p>
+            </div>
+          </button>
+        )}
+
         <button
+          type="button"
           onClick={() => setActiveTab('profile')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'profile'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'profile' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
           }`}
         >
-          <Sparkles className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Perfil & Dados' : 'Perfil & Datos'}</span>
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Store className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '2. Dados do Estúdio' : lang === 'es' ? '2. Datos del Estudio' : '2. Studio Info'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Nome, WhatsApp e endereço' : lang === 'es' ? 'Nombre, WhatsApp y dirección' : 'Name, WhatsApp & address'}
+            </p>
+          </div>
         </button>
 
         <button
-          onClick={() => setActiveTab('payments')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'payments'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          type="button"
+          onClick={() => setActiveTab('schedule')}
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'schedule' || activeTab === 'payments' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
           }`}
         >
-          <CreditCard className="w-4 h-4" />
-          <span>{t.paymentsTab}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
-            {pixKeyVal || bankName ? '✓' : '!'}
-          </span>
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Clock className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '3. Horários & Pagos' : lang === 'es' ? '3. Horarios y Pagos' : '3. Hours & Payments'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Dias abertos, PIX e sinal' : lang === 'es' ? 'Días de atención y cobros' : 'Open days & payment setup'}
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('share')}
+          className={`card-editorial btn-tactile text-left p-4 rounded-2xl border shadow-2xs space-y-2 ${
+            activeTab === 'share' ? 'bg-[#F2E9DA] border-[#9A7222]' : 'bg-[#FAF6EE] border-[#D9CBB4] hover:border-[#9A7222]'
+          }`}
+        >
+          <div className="w-9 h-9 rounded-xl bg-[#9A7222]/15 text-[#9A7222] border border-[#9A7222]/25 flex items-center justify-center">
+            <Share2 className="w-4 h-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#11100E]">
+              {lang === 'pt' ? '4. Enviar às Clientes' : lang === 'es' ? '4. Compartir Página' : '4. Share Booking Page'}
+            </p>
+            <p className="text-[11px] text-[#7A7169] leading-snug mt-0.5">
+              {lang === 'pt' ? 'Copiar link de agendamento' : lang === 'es' ? 'Copiar enlace para clientas' : 'Copy your booking link'}
+            </p>
+          </div>
+        </button>
+      </div>
+
+      {/* Simplified Non-Social Tabs Menu */}
+      <div className="flex items-center gap-2 border-b border-[#D9CBB4] pb-2.5 overflow-x-auto no-scrollbar">
+        <button
+          onClick={() => setActiveTab('profile')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'profile'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
+          }`}
+        >
+          <Store className="w-4 h-4" />
+          <span>{lang === 'pt' ? 'Dados do Estúdio' : lang === 'es' ? 'Datos del Estudio' : 'Studio Info'}</span>
         </button>
 
         <button
           onClick={() => setActiveTab('schedule')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'schedule'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Clock className="w-4 h-4" />
           <span>{t.weeklyScheduleTab}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span className="tabular-nums px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
             {profile.weeklySchedule ? profile.weeklySchedule.filter((s) => s.isOpen).length : (profile.workingDays?.length || 6)}d
           </span>
         </button>
 
         <button
+          onClick={() => setActiveTab('payments')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'payments'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
+          }`}
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>{t.paymentsTab}</span>
+          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
+            {pixKeyVal || bankName ? '✓' : '!'}
+          </span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('space_photos')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'space_photos'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Camera className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Fotos do Salão & Espaço' : 'Fotos del Salón'}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
+          <span>{lang === 'pt' ? 'Fotos do Estúdio' : lang === 'es' ? 'Fotos del Estudio' : 'Studio Photos'}</span>
+          <span className="tabular-nums px-1.5 py-0.5 rounded-full text-[10px] bg-[#9A7222]/15 text-[#C9A24D] font-bold">
             {salonPhotos.length}
           </span>
         </button>
 
         <button
-          onClick={() => setActiveTab('highlights')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'highlights'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
-          }`}
-        >
-          <Layers className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Destaques Stories' : 'Historias Destacadas'}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-black/15 text-zinc-950 font-bold">
-            {highlights.length}
-          </span>
-        </button>
-
-        <button
           onClick={() => setActiveTab('share')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
             activeTab === 'share'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
           <Share2 className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Divulgar Link na Bio' : 'Compartir Link'}</span>
+          <span>{lang === 'pt' ? 'Compartilhar Página' : lang === 'es' ? 'Compartir Página' : 'Share Page'}</span>
         </button>
 
         <button
-          onClick={() => setActiveTab('tutorials')}
-          className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'tutorials'
-              ? 'bg-gradient-to-r from-[#72202E] to-[#581520] text-zinc-950 font-bold shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-950 hover:bg-white'
+          onClick={() => setActiveTab('security')}
+          className={`btn-tactile px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'security'
+              ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
+              : 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>{lang === 'pt' ? 'Tutoriais & Guias' : lang === 'es' ? 'Tutoriales & Guías' : 'Tutorials & Guides'}</span>
+          <KeyRound className="w-4 h-4" />
+          <span>{lang === 'pt' ? 'Segurança' : lang === 'es' ? 'Seguridad' : 'Security'}</span>
         </button>
       </div>
 
@@ -867,7 +1106,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               {/* Cover change controls */}
               <div className="absolute top-3 right-3 flex items-center gap-2">
                 <label className="cursor-pointer bg-white/95 hover:bg-white text-zinc-950 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-zinc-200 backdrop-blur-md transition-colors shadow-xs">
-                  <Upload className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Upload className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{lang === 'pt' ? 'Alterar Foto de Capa' : 'Cambiar Portada'}</span>
                   <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                 </label>
@@ -879,14 +1118,14 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-16 sm:-mt-20 mb-4">
                 {/* Avatar with Metallic Gold Gradient Ring */}
                 <div className="relative group">
-                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#C4A480] via-[#E6C280] to-[#72202E] shadow-xl">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#C9A24D] via-[#E6C280] to-[#9A7222] shadow-xl">
                     <img
                       src={avatarUrl}
                       alt={name}
                       className="w-full h-full object-cover rounded-full bg-zinc-100"
                     />
                   </div>
-                  <label className="absolute bottom-1 right-1 p-2 rounded-full bg-white border border-zinc-200 text-zinc-900 hover:text-[#72202E] shadow-md cursor-pointer transition-transform active:scale-90" title="Subir foto de perfil">
+                  <label className="absolute bottom-1 right-1 p-2 rounded-full bg-white border border-zinc-200 text-zinc-900 hover:text-[#9A7222] shadow-md cursor-pointer transition-transform active:scale-90" title="Subir foto de perfil">
                     <Camera className="w-4 h-4" />
                     <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
                   </label>
@@ -916,7 +1155,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               {/* Avatar Presets Selector */}
               <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-zinc-50 p-3 rounded-xl border border-zinc-200">
                 <span className="text-[11px] text-zinc-800 font-semibold flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{lang === 'pt' ? 'Escolha sua Foto de Perfil (salva instantaneamente):' : 'Fotos de perfil sugeridas:'}</span>
                 </span>
                 <div className="flex items-center gap-2">
@@ -948,7 +1187,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Ex: Camila Santos"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -961,10 +1200,10 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       <button
                         type="button"
                         onClick={() => handleGenerateFromSalonName()}
-                        className="text-[11px] font-semibold text-[#72202E] hover:text-[#72202E] flex items-center gap-1 transition-colors hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#9A7222] hover:text-[#9A7222] flex items-center gap-1 transition-colors hover:underline cursor-pointer"
                         title={lang === 'pt' ? 'Gerar link da agenda usando o nome do salão' : 'Generar link de difusión con este nombre'}
                       >
-                        <Wand2 className="w-3 h-3 text-[#72202E]" />
+                        <Wand2 className="w-3 h-3 text-[#9A7222]" />
                         <span>{lang === 'pt' ? 'Usar no Link' : 'Usar en Enlace'}</span>
                       </button>
                     )}
@@ -975,7 +1214,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
                     placeholder="Ex: Camila Santos · Studio & Lash Design"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                   <p className="text-[11px] text-zinc-500 mt-1">
                     {lang === 'pt' ? 'Nome oficial do seu salão ou estúdio de beleza.' : 'Nombre oficial de tu salón o estudio de belleza.'}
@@ -985,16 +1224,16 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-[#72202E]" />
+                      <Link2 className="w-3.5 h-3.5 text-[#9A7222]" />
                       <span>{t.slugLabel}</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => handleGenerateFromSalonName()}
-                      className="text-xs font-semibold text-[#72202E] bg-[#72202E]/10 hover:bg-amber-200 px-2.5 py-1 rounded-lg border border-[#72202E]/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+                      className="text-xs font-semibold text-[#9A7222] bg-[#9A7222]/10 hover:bg-amber-200 px-2.5 py-1 rounded-lg border border-[#9A7222]/30 flex items-center gap-1.5 transition-colors cursor-pointer"
                       title={lang === 'pt' ? `Gerar link com o nome: ${suggestedSalonSlug}` : `Generar enlace con el nombre: ${suggestedSalonSlug}`}
                     >
-                      <Wand2 className="w-3 h-3 text-[#72202E]" />
+                      <Wand2 className="w-3 h-3 text-[#9A7222]" />
                       <span>{t.useSalonNameAction || (lang === 'pt' ? 'Tomar Nome do Salão' : 'Tomar Nombre del Salón')}</span>
                     </button>
                   </div>
@@ -1007,12 +1246,12 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       value={slug}
                       onChange={(e) => handleSlugChange(e.target.value)}
                       placeholder="camila-studio"
-                      className="w-full bg-zinc-50 border border-zinc-300 rounded-r-xl px-3.5 py-2.5 text-sm font-mono text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                      className="w-full bg-zinc-50 border border-zinc-300 rounded-r-xl px-3.5 py-2.5 text-sm font-mono text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                     />
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-zinc-500 mt-1">
                     <span>{t.slugHelper}</span>
-                    <span className="font-mono text-[#72202E] font-semibold truncate max-w-xs">
+                    <span className="font-mono text-[#9A7222] font-semibold truncate max-w-xs">
                       ...&pro={activeSlug}
                     </span>
                   </div>
@@ -1027,7 +1266,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={headline}
                     onChange={(e) => setHeadline(e.target.value)}
                     placeholder="Ex: Master Lash Designer & Micropigmentadora Certificada"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1044,7 +1283,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                         ? 'Conte um pouco sobre sua trajetória, especialidades e o carinho com que atende suas clientes...'
                         : 'Sobre ti y tus servicios...'
                     }
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
@@ -1053,8 +1292,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
           {/* Contact, Social Networks & Brazil PIX Card */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-              <Instagram className="w-4 h-4 text-[#72202E]" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+              <Instagram className="w-4 h-4 text-[#9A7222]" />
               <span>{lang === 'pt' ? 'Redes Sociais, WhatsApp & Chave PIX' : 'Redes Sociales & Pagos'}</span>
             </h2>
 
@@ -1069,13 +1308,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
                   placeholder="Ex: +55 11 98921-8844"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1.5">
-                  <Instagram className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Instagram className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{t.instagramHandle}</span>
                 </label>
                 <input
@@ -1083,13 +1322,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={instagram}
                   onChange={(e) => setInstagram(e.target.value)}
                   placeholder="@camilasantos.beauty"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#72202E]" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{t.tiktokHandle}</span>
                 </label>
                 <input
@@ -1097,14 +1336,14 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={tiktok}
                   onChange={(e) => setTiktok(e.target.value)}
                   placeholder="@camilasantos.lashes"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
               {/* PIX Key */}
               <div>
                 <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#72202E]" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{t.pixKeyLabel}</span>
                 </label>
                 <div className="flex gap-2">
@@ -1129,15 +1368,15 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       setPixKeyVal(e.target.value);
                     }}
                     placeholder="11989218844 ou email"
-                    className="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
 
               {/* Full Bank & PIX Setup Banner */}
-              <div className="sm:col-span-2 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 border border-[#72202E]/30 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+              <div className="sm:col-span-2 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/50 border border-[#9A7222]/30 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#72202E] text-white text-zinc-950 font-bold flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-9 h-9 rounded-xl bg-[#9A7222] text-white text-zinc-950 font-bold flex items-center justify-center shrink-0 shadow-xs">
                     <Wallet className="w-5 h-5 stroke-[2.2]" />
                   </div>
                   <div>
@@ -1165,8 +1404,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
           {/* Location & Address Card */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-[#72202E]" />
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-[#9A7222]" />
               <span>{lang === 'pt' ? 'Localização & Endereço do Estúdio' : 'Ubicación'}</span>
             </h2>
 
@@ -1180,7 +1419,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="Ex: Rua Oscar Freire, 1240 - Sala 42"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
@@ -1193,7 +1432,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={neighborhood}
                   onChange={(e) => setNeighborhood(e.target.value)}
                   placeholder="Ex: Jardins / Cerqueira César"
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
@@ -1207,7 +1446,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="São Paulo"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
                 <div className="w-24">
@@ -1219,7 +1458,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={state}
                     onChange={(e) => setState(e.target.value)}
                     placeholder="SP"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E] uppercase"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222] uppercase"
                   />
                 </div>
               </div>
@@ -1231,7 +1470,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 >
                   {CURRENCIES.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -1241,10 +1480,10 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-2 bg-gradient-to-r from-amber-50/60 to-zinc-50 border border-[#EAE3D9]/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+              <div className="sm:col-span-2 bg-gradient-to-r from-amber-50/60 to-zinc-50 border border-[#E4D8C4]/80 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#72202E] text-white/20 border border-[#72202E]/30 flex items-center justify-center text-[#72202E] shrink-0">
-                    <Clock className="w-4 h-4 text-[#72202E]" />
+                  <div className="w-9 h-9 rounded-lg bg-[#9A7222] text-white/20 border border-[#9A7222]/30 flex items-center justify-center text-[#9A7222] shrink-0">
+                    <Clock className="w-4 h-4 text-[#9A7222]" />
                   </div>
                   <div>
                     <span className="text-xs font-bold text-zinc-950 block">
@@ -1261,9 +1500,9 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('schedule')}
-                  className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 shadow-xs flex items-center gap-1.5 transition-colors hover:border-[#72202E]/40 shrink-0"
+                  className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-xs font-semibold text-zinc-900 shadow-xs flex items-center gap-1.5 transition-colors hover:border-[#9A7222]/40 shrink-0"
                 >
-                  <CalendarCheck className="w-3.5 h-3.5 text-[#72202E]" />
+                  <CalendarCheck className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{lang === 'pt' ? 'Configurar Dias & Horas' : 'Configurar Horarios'}</span>
                 </button>
               </div>
@@ -1278,7 +1517,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
             <button
               type="submit"
-              className="px-6 py-3 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-sm shadow-md shadow-amber-500/20 flex items-center gap-2 transition-transform active:scale-95"
+              className="px-6 py-3 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-sm shadow-md shadow-amber-500/20 flex items-center gap-2 transition-transform active:scale-95"
             >
               <Save className="w-4 h-4" />
               <span>{t.saveProfileBtn}</span>
@@ -1291,11 +1530,11 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
       {activeTab === 'payments' && (
         <form onSubmit={handleSaveBankDetails} className="space-y-6">
           {/* Header Card */}
-          <div className="bg-gradient-to-r from-white via-amber-50/40 to-yellow-50/30 border border-[#72202E]/30 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-white via-amber-50/40 to-yellow-50/30 border border-[#9A7222]/30 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#72202E]/10 text-[#1F1E1D] border border-[#72202E]/30 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#72202E]" />
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#9A7222]/10 text-[#11100E] border border-[#9A7222]/30 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{lang === 'pt' ? 'Automação WhatsApp & Agendamento' : 'Automatización WhatsApp & Citas'}</span>
                 </span>
                 <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
@@ -1303,7 +1542,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-zinc-950 flex items-center gap-2">
-                <CreditCard className="w-6 h-6 text-[#72202E]" />
+                <CreditCard className="w-6 h-6 text-[#9A7222]" />
                 <span>{t.paymentsTitle}</span>
               </h2>
               <p className="text-xs sm:text-sm text-zinc-600 max-w-2xl leading-relaxed">
@@ -1315,14 +1554,14 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               <button
                 type="button"
                 onClick={handleCopySimulatedBankText}
-                className="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 hover:border-[#72202E]/40 text-zinc-800 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors"
+                className="px-3.5 py-2.5 rounded-xl bg-white border border-zinc-200 hover:border-[#9A7222]/40 text-zinc-800 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors"
               >
-                {copiedBankText ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#72202E]" />}
+                {copiedBankText ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#9A7222]" />}
                 <span>{copiedBankText ? t.paymentDetailsCopied : t.copyPaymentDetailsBtn}</span>
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition-transform active:scale-95"
+                className="px-5 py-2.5 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition-transform active:scale-95"
               >
                 <Save className="w-4 h-4" />
                 <span>{lang === 'pt' ? 'Salvar Dados' : 'Guardar Datos'}</span>
@@ -1332,8 +1571,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
           {/* Section 1: Preferred Payment Method Selection */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-[#72202E]" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+              <Wallet className="w-4 h-4 text-[#9A7222]" />
               <span>{t.paymentPreferenceLabel}</span>
             </h3>
 
@@ -1343,16 +1582,16 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 onClick={() => setPreferenceMethod('pix')}
                 className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-1.5 ${
                   preferenceMethod === 'pix'
-                    ? 'bg-[#F4EFEB]/70 border-[#72202E]/40 shadow-xs ring-1 ring-amber-400'
+                    ? 'bg-[#F2E9DA]/70 border-[#9A7222]/40 shadow-xs ring-1 ring-amber-400'
                     : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-zinc-950 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#72202E]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#9A7222]" />
                     <span>{t.prefPixOnly}</span>
                   </span>
-                  {preferenceMethod === 'pix' && <Check className="w-4 h-4 text-[#72202E] stroke-[3]" />}
+                  {preferenceMethod === 'pix' && <Check className="w-4 h-4 text-[#9A7222] stroke-[3]" />}
                 </div>
                 <p className="text-[11px] text-zinc-500">
                   {lang === 'pt' ? 'Chave rápida (CPF, celular, e-mail). Ideal no Brasil.' : 'Llave rápida para cobro instantáneo.'}
@@ -1364,16 +1603,16 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 onClick={() => setPreferenceMethod('bank_transfer')}
                 className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-1.5 ${
                   preferenceMethod === 'bank_transfer'
-                    ? 'bg-[#F4EFEB]/70 border-[#72202E]/40 shadow-xs ring-1 ring-amber-400'
+                    ? 'bg-[#F2E9DA]/70 border-[#9A7222]/40 shadow-xs ring-1 ring-amber-400'
                     : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-zinc-950 flex items-center gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-[#72202E]" />
+                    <Building className="w-3.5 h-3.5 text-[#9A7222]" />
                     <span>{t.prefBankOnly}</span>
                   </span>
-                  {preferenceMethod === 'bank_transfer' && <Check className="w-4 h-4 text-[#72202E] stroke-[3]" />}
+                  {preferenceMethod === 'bank_transfer' && <Check className="w-4 h-4 text-[#9A7222] stroke-[3]" />}
                 </div>
                 <p className="text-[11px] text-zinc-500">
                   {lang === 'pt' ? 'Banco, agência, conta corrente ou poupança.' : 'Banco, número de cuenta y CLABE / CBU.'}
@@ -1385,16 +1624,16 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 onClick={() => setPreferenceMethod('both')}
                 className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-1.5 ${
                   preferenceMethod === 'both'
-                    ? 'bg-[#F4EFEB]/70 border-[#72202E]/40 shadow-xs ring-1 ring-amber-400'
+                    ? 'bg-[#F2E9DA]/70 border-[#9A7222]/40 shadow-xs ring-1 ring-amber-400'
                     : 'bg-zinc-50 border-zinc-200 hover:border-zinc-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-zinc-950 flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5 text-[#72202E]" />
+                    <CreditCard className="w-3.5 h-3.5 text-[#9A7222]" />
                     <span>{t.prefBoth}</span>
                   </span>
-                  {preferenceMethod === 'both' && <Check className="w-4 h-4 text-[#72202E] stroke-[3]" />}
+                  {preferenceMethod === 'both' && <Check className="w-4 h-4 text-[#9A7222] stroke-[3]" />}
                 </div>
                 <p className="text-[11px] text-zinc-500">
                   {lang === 'pt' ? 'Oferece ambas as opções na mensagem da cliente.' : 'Ofrece ambas alternativas en el mensaje.'}
@@ -1407,8 +1646,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
           {(preferenceMethod === 'pix' || preferenceMethod === 'both') && (
             <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#72202E]" />
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#9A7222]" />
                   <span>{lang === 'pt' ? 'Configuração da Chave PIX (Brasil)' : 'Datos de Llave PIX'}</span>
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
@@ -1427,7 +1666,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       setPixKeyType(e.target.value as PixKeyType);
                       setPixType(e.target.value as any);
                     }}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   >
                     <option value="celular">Celular / Teléfono</option>
                     <option value="cpf">CPF (Pessoa Física)</option>
@@ -1455,7 +1694,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       pixKeyType === 'email' ? 'Ex: pagamentos@meustudio.com.br' :
                       'Ex: 123e4567-e89b-12d3-a456-426614174000'
                     }
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1468,7 +1707,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={pixBeneficiaryName}
                     onChange={(e) => setPixBeneficiaryName(e.target.value)}
                     placeholder="Ex: Camila Santos · Studio & Lash"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1481,7 +1720,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={pixCity}
                     onChange={(e) => setPixCity(e.target.value)}
                     placeholder="Ex: São Paulo"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
@@ -1491,8 +1730,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
           {/* Section 3: Traditional Bank Account Details */}
           {(preferenceMethod === 'bank_transfer' || preferenceMethod === 'both') && (
             <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-                <Building className="w-4 h-4 text-[#72202E]" />
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+                <Building className="w-4 h-4 text-[#9A7222]" />
                 <span>{lang === 'pt' ? 'Dados da Conta Bancária para Transferência' : 'Datos Bancarios para Transferencia'}</span>
               </h3>
 
@@ -1506,7 +1745,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
                     placeholder="Ex: Nubank, Banco do Brasil, Itaú, BBVA, Santander, Bancolombia"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1517,7 +1756,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <select
                     value={accountType}
                     onChange={(e) => setAccountType(e.target.value as BankAccountType)}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   >
                     <option value="corrente">{t.accountTypeChecking}</option>
                     <option value="poupanca">{t.accountTypeSavings}</option>
@@ -1535,7 +1774,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={agencyNumber}
                     onChange={(e) => setAgencyNumber(e.target.value)}
                     placeholder="Ex: 0001 (Agência)"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1548,7 +1787,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
                     placeholder="Ex: 9283741-2"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-mono focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1561,7 +1800,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={accountHolderName}
                     onChange={(e) => setAccountHolderName(e.target.value)}
                     placeholder="Ex: Camila Santos de Oliveira"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1574,7 +1813,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={accountHolderDocument}
                     onChange={(e) => setAccountHolderDocument(e.target.value)}
                     placeholder="Ex: 348.912.448-90 (CPF / RFC / RUT / DNI)"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
@@ -1587,7 +1826,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={interbankCodeOrAlias}
                     onChange={(e) => setInterbankCodeOrAlias(e.target.value)}
                     placeholder="Ex: CLABE interbancaria (México), CBU/Alias (Argentina), Nequi (Colombia), ou Chave de Transferência"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
@@ -1596,8 +1835,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
           {/* Section 4: Deposit / Sinal Policy & Instructions */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#72202E]" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#9A7222]" />
               <span>{lang === 'pt' ? 'Política de Sinal, Adiantamento & Comprovantes' : 'Política de Anticipo & Reserva'}</span>
             </h3>
 
@@ -1642,7 +1881,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       setDepositFixedAmount(e.target.value);
                     }}
                     placeholder="30"
-                    className="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-bold focus:bg-white focus:outline-none focus:border-[#72202E]"
+                    className="flex-1 bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 font-bold focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
@@ -1654,7 +1893,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <select
                   value={paymentDeadlineHours}
                   onChange={(e) => setPaymentDeadlineHours(e.target.value)}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 >
                   <option value="1">1 {lang === 'pt' ? 'hora após o agendamento' : 'hora tras reservar'}</option>
                   <option value="2">2 {lang === 'pt' ? 'horas (Recomendado)' : 'horas (Recomendado)'}</option>
@@ -1673,7 +1912,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={instructions}
                   onChange={(e) => setInstructions(e.target.value)}
                   placeholder={t.paymentInstructionsPlaceholder}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#72202E]"
+                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
             </div>
@@ -1682,7 +1921,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
           {/* Section 5: Real-time Live WhatsApp Preview of Confirmation Message */}
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-[#72202E] flex items-center gap-2">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-[#9A7222] flex items-center gap-2">
                 <Send className="w-4 h-4 text-emerald-600" />
                 <span>{t.liveConfirmationPreviewTitle}</span>
               </h3>
@@ -1697,13 +1936,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 : 'Este es el bloque que se insertará en tus mensajes de WhatsApp:'}
             </p>
 
-            <div className="bg-zinc-950 text-zinc-100 p-4 rounded-2xl border border-zinc-800 font-mono text-xs whitespace-pre-wrap leading-relaxed shadow-inner selection:bg-[#72202E] text-white selection:text-zinc-950">
+            <div className="bg-zinc-950 text-zinc-100 p-4 rounded-2xl border border-zinc-800 font-mono text-xs whitespace-pre-wrap leading-relaxed shadow-inner selection:bg-[#9A7222] text-white selection:text-zinc-950">
               {simulatedBankText}
             </div>
 
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
               <div className="text-[11px] text-zinc-500 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#72202E] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#9A7222] shrink-0" />
                 <span>
                   {lang === 'pt'
                     ? 'Disponível instantaneamente na Agenda (botão "Confirmar & PIX") e na Central de Alertas.'
@@ -1717,13 +1956,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   onClick={handleCopySimulatedBankText}
                   className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
                 >
-                  {copiedBankText ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#72202E]" />}
+                  {copiedBankText ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-[#9A7222]" />}
                   <span>{copiedBankText ? t.paymentDetailsCopied : t.copyPaymentDetailsBtn}</span>
                 </button>
 
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition-transform active:scale-95"
+                  className="px-6 py-2.5 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 transition-transform active:scale-95"
                 >
                   <Save className="w-4 h-4" />
                   <span>{lang === 'pt' ? 'Salvar Configurações' : 'Guardar Configuración'}</span>
@@ -1746,10 +1985,223 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
       {/* TAB 2: Studio & Salon Space Photos Gallery Manager */}
       {activeTab === 'space_photos' && (
         <div className="space-y-6">
+          {/* TWO MAIN SHOWCASE CARDS: FACHADA & ESPAÇO DE ATENDIMENTO */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* CARD 1: FACHADA DO ESTÚDIO */}
+            <div className="bg-white border border-[#EAE3D9] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-[#72202E]/10 flex items-center justify-center text-[#72202E]">
+                      <Store className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#1F1E1D]">
+                        {lang === 'pt' ? 'Foto da Fachada do Estúdio' : 'Foto de la Fachada'}
+                      </h3>
+                      <p className="text-[11px] text-[#7A7169]">
+                        {lang === 'pt' ? 'Entrada e identificação externa' : 'Identificación exterior'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#72202E] bg-[#F4EFEB] px-2 py-0.5 rounded-md">
+                    {lang === 'pt' ? 'Destaque Catálogo' : 'Destacado'}
+                  </span>
+                </div>
+
+                {/* Image Preview */}
+                <div className="relative aspect-video rounded-xl overflow-hidden border border-[#EAE3D9] bg-[#FBF9F5] group">
+                  <img
+                    src={facadePhotoUrl || 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1200&auto=format&fit=crop&q=80'}
+                    alt="Fachada do Estúdio"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3">
+                    <p className="text-[11px] text-white/90 font-medium truncate">
+                      {facadePhotoUrl ? (lang === 'pt' ? 'Foto personalizada ativa' : 'Foto personalizada activa') : (lang === 'pt' ? 'Foto padrão do estúdio' : 'Foto por defecto')}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-[#7A7169] leading-relaxed">
+                  {lang === 'pt'
+                    ? 'Esta foto aparece no topo da vitrine do seu catálogo para que as clientes encontrem seu espaço com facilidade e segurança.'
+                    : 'Esta foto aparece en la vitrina de tu catálogo para que las clientas reconozcan tu local fácilmente.'}
+                </p>
+
+                {/* Upload Button & URL input */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#72202E] text-white font-medium text-xs shadow-xs hover:bg-[#581520] transition-colors">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{lang === 'pt' ? 'Subir Foto da Fachada' : 'Subir Foto'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFacadeUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="url"
+                      value={facadePhotoUrl}
+                      onChange={(e) => {
+                        setFacadePhotoUrl(e.target.value);
+                        onUpdateProfile({ facadePhotoUrl: e.target.value.trim() || undefined });
+                      }}
+                      placeholder="https://... URL da foto da fachada"
+                      className="flex-1 bg-[#FBF9F5] border border-[#EAE3D9] rounded-lg px-2.5 py-1.5 text-xs text-[#1F1E1D] focus:outline-none focus:border-[#72202E]"
+                    />
+                    {facadePhotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFacadePhotoUrl('');
+                          onUpdateProfile({ facadePhotoUrl: undefined });
+                        }}
+                        className="p-1.5 text-[#7A7169] hover:text-[#72202E] text-xs font-semibold"
+                        title={lang === 'pt' ? 'Restaurar padrão' : 'Restaurar'}
+                      >
+                        {lang === 'pt' ? 'Limpar' : 'Limpiar'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Presets */}
+                <div className="pt-2 border-t border-[#EAE3D9]">
+                  <span className="text-[10px] text-[#7A7169] block mb-1.5 font-medium">
+                    {lang === 'pt' ? 'Ou escolha uma fachada elegante pré-definida:' : 'O elige una sugerencia:'}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {FACADE_PHOTO_PRESETS.map((preset, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSelectFacadePreset(preset.url)}
+                        className="px-2 py-1 rounded-md bg-[#F4EFEB] hover:bg-[#72202E] hover:text-white text-[10px] text-[#5A524C] font-medium transition-colors"
+                      >
+                        + {preset.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CARD 2: ESPAÇO DE ATENDIMENTO / MACA */}
+            <div className="bg-white border border-[#EAE3D9] rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-[#72202E]/10 flex items-center justify-center text-[#72202E]">
+                      <Sparkles className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold text-[#1F1E1D]">
+                        {lang === 'pt' ? 'Foto do Espaço de Atendimento' : 'Foto del Espacio de Trabajo'}
+                      </h3>
+                      <p className="text-[11px] text-[#7A7169]">
+                        {lang === 'pt' ? 'Maca, cabine individual e ambiente' : 'Camilla, cabina y ambiente'}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#72202E] bg-[#F4EFEB] px-2 py-0.5 rounded-md">
+                    {lang === 'pt' ? 'Destaque Catálogo' : 'Destacado'}
+                  </span>
+                </div>
+
+                {/* Image Preview */}
+                <div className="relative aspect-video rounded-xl overflow-hidden border border-[#EAE3D9] bg-[#FBF9F5] group">
+                  <img
+                    src={workspacePhotoUrl || 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=1200&auto=format&fit=crop&q=80'}
+                    alt="Espaço de Atendimento"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3">
+                    <p className="text-[11px] text-white/90 font-medium truncate">
+                      {workspacePhotoUrl ? (lang === 'pt' ? 'Foto personalizada ativa' : 'Foto personalizada activa') : (lang === 'pt' ? 'Foto padrão do espaço' : 'Foto por defecto')}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-[#7A7169] leading-relaxed">
+                  {lang === 'pt'
+                    ? 'Esta foto exibe seu conforto e biossegurança (maca, ring light e ambiente relaxante) transmitindo máxima confiança antes do agendamento.'
+                    : 'Esta foto muestra el confort y bioseguridad de tu espacio de trabajo transmitiendo máxima confianza.'}
+                </p>
+
+                {/* Upload Button & URL input */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-center gap-2">
+                    <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#72202E] text-white font-medium text-xs shadow-xs hover:bg-[#581520] transition-colors">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{lang === 'pt' ? 'Subir Foto do Espaço / Maca' : 'Subir Foto'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleWorkspaceUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="url"
+                      value={workspacePhotoUrl}
+                      onChange={(e) => {
+                        setWorkspacePhotoUrl(e.target.value);
+                        onUpdateProfile({ workspacePhotoUrl: e.target.value.trim() || undefined });
+                      }}
+                      placeholder="https://... URL da foto do espaço"
+                      className="flex-1 bg-[#FBF9F5] border border-[#EAE3D9] rounded-lg px-2.5 py-1.5 text-xs text-[#1F1E1D] focus:outline-none focus:border-[#72202E]"
+                    />
+                    {workspacePhotoUrl && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWorkspacePhotoUrl('');
+                          onUpdateProfile({ workspacePhotoUrl: undefined });
+                        }}
+                        className="p-1.5 text-[#7A7169] hover:text-[#72202E] text-xs font-semibold"
+                        title={lang === 'pt' ? 'Restaurar padrão' : 'Restaurar'}
+                      >
+                        {lang === 'pt' ? 'Limpar' : 'Limpiar'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Presets */}
+                <div className="pt-2 border-t border-[#EAE3D9]">
+                  <span className="text-[10px] text-[#7A7169] block mb-1.5 font-medium">
+                    {lang === 'pt' ? 'Ou escolha um espaço visagista pré-definido:' : 'O elige una sugerencia:'}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {WORKSPACE_PHOTO_PRESETS.map((preset, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSelectWorkspacePreset(preset.url)}
+                        className="px-2 py-1 rounded-md bg-[#F4EFEB] hover:bg-[#72202E] hover:text-white text-[10px] text-[#5A524C] font-medium transition-colors"
+                      >
+                        + {preset.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-xs space-y-4">
             <div>
               <h2 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-                <Camera className="w-5 h-5 text-[#72202E]" />
+                <Camera className="w-5 h-5 text-[#9A7222]" />
                 <span>{t.salonSpacePhotosTitle}</span>
               </h2>
               <p className="text-xs text-zinc-500 mt-1">
@@ -1760,11 +2212,11 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
             {/* Add New Space Photo Box */}
             <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#72202E] block">
+                <span className="text-xs font-semibold text-[#9A7222] block">
                   + {t.addSalonPhotoBtn}
                 </span>
 
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#72202E] text-white font-bold text-xs shadow-xs hover:from-amber-300 hover:to-yellow-400 transition-all self-start sm:self-auto">
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9A7222] text-white font-bold text-xs shadow-xs hover:from-amber-300 hover:to-yellow-400 transition-all self-start sm:self-auto">
                   <Upload className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>{isUploadingSpacePhoto ? t.uploadingPhoto : t.uploadFromGalleryBtn}</span>
                   <input
@@ -1783,14 +2235,14 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={newPhotoUrl}
                   onChange={(e) => setNewPhotoUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/..."
-                  className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-[#72202E]"
+                  className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-[#9A7222]"
                 />
                 <input
                   type="text"
                   value={newPhotoTitle}
                   onChange={(e) => setNewPhotoTitle(e.target.value)}
                   placeholder={lang === 'pt' ? 'Ex: Maca com iluminação Ring Light' : 'Título de la foto'}
-                  className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-[#72202E]"
+                  className="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
@@ -1805,7 +2257,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => handleAddSpacePhoto(p.url, p.title)}
-                      className="px-2 py-1 rounded-md bg-white text-[10px] text-zinc-700 hover:text-[#72202E] hover:bg-[#F4EFEB] whitespace-nowrap border border-zinc-200"
+                      className="px-2 py-1 rounded-md bg-white text-[10px] text-zinc-700 hover:text-[#9A7222] hover:bg-[#F2E9DA] whitespace-nowrap border border-zinc-200"
                     >
                       + {p.title.split(' ')[0]}
                     </button>
@@ -1816,7 +2268,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   type="button"
                   onClick={() => handleAddSpacePhoto(newPhotoUrl, newPhotoTitle)}
                   disabled={!newPhotoUrl.trim()}
-                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#72202E] to-[#581520] hover:from-amber-500 hover:to-yellow-600 disabled:opacity-40 text-zinc-950 font-bold text-xs shrink-0 flex items-center justify-center gap-1 shadow-sm"
+                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#9A7222] to-[#7D5B18] hover:from-amber-500 hover:to-yellow-600 disabled:opacity-40 text-zinc-950 font-bold text-xs shrink-0 flex items-center justify-center gap-1 shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{lang === 'pt' ? 'Adicionar Foto' : 'Agregar Foto'}</span>
@@ -1888,7 +2340,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-zinc-950 flex items-center gap-2">
-                  <Share2 className="w-5 h-5 text-[#72202E]" />
+                  <Share2 className="w-5 h-5 text-[#9A7222]" />
                   <span>{t.shareTitle}</span>
                 </h2>
                 <p className="text-xs text-zinc-500 mt-1">
@@ -1911,7 +2363,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   onClick={onPreviewClientView}
                   className="px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-200 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-colors"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#72202E]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{t.openMyLinkBtn}</span>
                 </button>
               </div>
@@ -1921,12 +2373,12 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
             <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-[#72202E]/10 text-[#72202E] flex items-center justify-center font-bold text-sm">
+                  <div className="w-8 h-8 rounded-xl bg-[#9A7222]/10 text-[#9A7222] flex items-center justify-center font-bold text-sm">
                     1
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-1.5">
-                      <Link2 className="w-4 h-4 text-[#72202E]" />
+                      <Link2 className="w-4 h-4 text-[#9A7222]" />
                       <span>{t.customizeLinkTitle}</span>
                     </h3>
                     <p className="text-[11px] text-zinc-500">
@@ -1939,7 +2391,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-3.5 py-2 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 transition-transform cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 transition-transform cursor-pointer"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-zinc-950 stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? t.linkCopied : t.copyLinkBtn}</span>
@@ -1950,13 +2402,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     className="p-2 rounded-xl bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 shadow-xs cursor-pointer"
                     title={t.openMyLinkBtn}
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-[#72202E]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#9A7222]" />
                   </button>
                 </div>
               </div>
 
               {/* GENERADOR RÁPIDO: Generar Link con el Nombre del Salón */}
-              <div className="bg-gradient-to-r from-amber-500/10 via-yellow-500/10 to-amber-500/5 border-2 border-[#72202E]/40/40 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+              <div className="bg-gradient-to-r from-amber-500/10 via-yellow-500/10 to-amber-500/5 border-2 border-[#9A7222]/40/40 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-zinc-950 flex items-center justify-center shadow-sm shrink-0">
@@ -1967,7 +2419,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                         <h4 className="text-sm font-bold text-zinc-900">
                           {t.generateFromSalonBtn || (lang === 'pt' ? 'Gerar Link com Nome do Salão' : 'Generar Enlace con Nombre del Salón')}
                         </h4>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#72202E] text-white text-zinc-950">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#9A7222] text-white text-zinc-950">
                           {lang === 'pt' ? '1-Clique' : '1-Clic'}
                         </span>
                       </div>
@@ -1980,7 +2432,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => handleGenerateFromSalonName()}
-                    className="px-4 py-2.5 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 active:scale-95 transition-all shrink-0 cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-500/20 active:scale-95 transition-all shrink-0 cursor-pointer"
                   >
                     <Wand2 className="w-4 h-4 text-zinc-950 stroke-[2.5]" />
                     <span>{t.useSalonNameAction || (lang === 'pt' ? 'Usar Nome do Salão' : 'Usar Nombre del Salón')}</span>
@@ -1988,13 +2440,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 </div>
 
                 {/* Current salon name pill & Quick presets */}
-                <div className="bg-white/90 backdrop-blur-xs border border-[#EAE3D9]/80 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                <div className="bg-white/90 backdrop-blur-xs border border-[#E4D8C4]/80 rounded-xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2 text-xs text-zinc-700">
-                    <Store className="w-4 h-4 text-[#72202E] shrink-0" />
+                    <Store className="w-4 h-4 text-[#9A7222] shrink-0" />
                     <span className="text-zinc-500 font-medium">
                       {t.currentSalonNameLabel || (lang === 'pt' ? 'Nome do Salão Atual:' : 'Nombre del Salón Actual:')}
                     </span>
-                    <span className="font-bold text-zinc-900 bg-[#72202E]/10/70 px-2 py-0.5 rounded-md border border-[#EAE3D9] truncate max-w-xs">
+                    <span className="font-bold text-zinc-900 bg-[#9A7222]/10/70 px-2 py-0.5 rounded-md border border-[#E4D8C4] truncate max-w-xs">
                       {businessName || name || (lang === 'pt' ? 'Meu Estúdio' : 'Mi Salón')}
                     </span>
                   </div>
@@ -2011,8 +2463,8 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                           onClick={() => handleGenerateFromSalonName(preset.slugVal)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border flex items-center gap-1 transition-all cursor-pointer ${
                             slug === preset.slugVal
-                              ? 'bg-[#72202E] text-zinc-950 border-amber-600 font-bold shadow-2xs'
-                              : 'bg-zinc-50 hover:bg-[#F4EFEB] text-zinc-700 hover:text-zinc-900 border-zinc-200 hover:border-[#72202E]/30'
+                              ? 'bg-[#9A7222] text-zinc-950 border-amber-600 font-bold shadow-2xs'
+                              : 'bg-zinc-50 hover:bg-[#F2E9DA] text-zinc-700 hover:text-zinc-900 border-zinc-200 hover:border-[#9A7222]/30'
                           }`}
                           title={`Usar: ${preset.slugVal}`}
                         >
@@ -2039,13 +2491,13 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               </div>
 
               {/* Active Link Indicator Card */}
-              <div className="bg-[#F4EFEB]/90 border border-[#EAE3D9] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="bg-[#F2E9DA]/90 border border-[#E4D8C4] rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 text-xs min-w-0">
-                  <Sparkles className="w-4 h-4 text-[#72202E] shrink-0" />
-                  <span className="text-[#72202E] font-semibold shrink-0">
+                  <Sparkles className="w-4 h-4 text-[#9A7222] shrink-0" />
+                  <span className="text-[#9A7222] font-semibold shrink-0">
                     {lang === 'pt' ? 'Link Ativo para Divulgação:' : 'Enlace Activo para Difusión:'}
                   </span>
-                  <span className="font-mono font-bold text-zinc-950 truncate max-w-sm sm:max-w-md bg-white/70 px-2 py-0.5 rounded border border-[#EAE3D9]/60">
+                  <span className="font-mono font-bold text-zinc-950 truncate max-w-sm sm:max-w-md bg-white/70 px-2 py-0.5 rounded border border-[#E4D8C4]/60">
                     {effectiveShareLink}
                   </span>
                 </div>
@@ -2053,7 +2505,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyLink}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#72202E] hover:bg-[#581520] text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#9A7222] hover:bg-[#7D5B18] text-zinc-950 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedLink ? (lang === 'pt' ? 'Copiado!' : '¡Copiado!') : (lang === 'pt' ? 'Copiar' : 'Copiar')}</span>
@@ -2063,7 +2515,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     onClick={onPreviewClientView}
                     className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-[#72202E]" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#9A7222]" />
                     <span>{t.openMyLinkBtn}</span>
                   </button>
                 </div>
@@ -2080,7 +2532,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                     value={customShareLink}
                     onChange={(e) => setCustomShareLink(e.target.value)}
                     placeholder="https://meustudio.com.br/agenda (ou deixe vazio para usar o link gerado abaixo)"
-                    className="w-full px-3 py-2 text-xs font-mono text-zinc-900 bg-zinc-50 border border-zinc-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#72202E] focus:ring-1 focus:ring-amber-400"
+                    className="w-full px-3 py-2 text-xs font-mono text-zinc-900 bg-zinc-50 border border-zinc-300 rounded-lg focus:bg-white focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-amber-400"
                   />
                   {customShareLink && (
                     <button
@@ -2107,9 +2559,9 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => handleGenerateFromSalonName()}
-                    className="text-[11px] text-[#72202E] hover:text-[#1F1E1D] font-semibold flex items-center gap-1 hover:underline cursor-pointer"
+                    className="text-[11px] text-[#9A7222] hover:text-[#11100E] font-semibold flex items-center gap-1 hover:underline cursor-pointer"
                   >
-                    <Wand2 className="w-3 h-3 text-[#72202E]" />
+                    <Wand2 className="w-3 h-3 text-[#9A7222]" />
                     <span>{lang === 'pt' ? `Usar "${suggestedSalonSlug}"` : `Usar "${suggestedSalonSlug}"`}</span>
                   </button>
                 </div>
@@ -2129,7 +2581,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-zinc-500">
                   <span>{t.slugHelper}</span>
-                  <span className="font-mono text-[#72202E] font-medium truncate max-w-xs">{currentUrl}</span>
+                  <span className="font-mono text-[#9A7222] font-medium truncate max-w-xs">{currentUrl}</span>
                 </div>
               </div>
             </div>
@@ -2158,21 +2610,21 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   <button
                     type="button"
                     onClick={() => setCustomShareText((prev) => prev + ' {link}')}
-                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#72202E] font-semibold"
+                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#9A7222] font-semibold"
                   >
                     + &#123;link&#125;
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomShareText((prev) => prev + ' {profesional}')}
-                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#72202E] font-semibold"
+                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#9A7222] font-semibold"
                   >
                     + &#123;profesional&#125;
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomShareText((prev) => prev + ' {estudio}')}
-                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#72202E] font-semibold"
+                    className="px-2 py-0.5 rounded-md bg-white border border-zinc-300 hover:border-amber-500 text-[10px] font-mono text-[#9A7222] font-semibold"
                   >
                     + &#123;estudio&#125;
                   </button>
@@ -2186,7 +2638,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={customShareText}
                   onChange={(e) => setCustomShareText(e.target.value)}
                   placeholder="Escreva a mensagem personalizada..."
-                  className="w-full bg-white border border-zinc-300 rounded-xl p-3.5 text-xs text-zinc-900 leading-relaxed focus:outline-none focus:border-[#72202E] focus:ring-2 focus:ring-amber-200/50"
+                  className="w-full bg-white border border-zinc-300 rounded-xl p-3.5 text-xs text-zinc-900 leading-relaxed focus:outline-none focus:border-[#9A7222] focus:ring-2 focus:ring-amber-200/50"
                 />
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 mt-1">
                   <span>{lang === 'pt' ? 'A tag {link} será substituída pelo seu link exclusivo.' : 'La etiqueta {link} se reemplazará por tu enlace real.'}</span>
@@ -2263,7 +2715,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                   value={customBioText}
                   onChange={(e) => setCustomBioText(e.target.value)}
                   placeholder="Escreva a biografia para suas redes..."
-                  className="w-full bg-white border border-zinc-300 rounded-xl p-3.5 text-xs font-mono text-zinc-900 leading-relaxed focus:outline-none focus:border-[#72202E] focus:ring-2 focus:ring-amber-200/50"
+                  className="w-full bg-white border border-zinc-300 rounded-xl p-3.5 text-xs font-mono text-zinc-900 leading-relaxed focus:outline-none focus:border-[#9A7222] focus:ring-2 focus:ring-amber-200/50"
                 />
               </div>
 
@@ -2281,7 +2733,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
             {/* SAVE ALL SHARE SETTINGS BUTTON */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-zinc-200">
               <div className="text-[11px] text-zinc-500 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#72202E] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#9A7222] shrink-0" />
                 <span>
                   {lang === 'pt'
                     ? 'Todas as alterações ficam salvas no Cloud SQL e associadas ao seu perfil.'
@@ -2293,7 +2745,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <button
                   type="button"
                   onClick={handleSaveShareSettings}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-transform active:scale-95"
+                  className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center gap-2 transition-transform active:scale-95"
                 >
                   <Save className="w-4 h-4" />
                   <span>{t.saveShareSettingsBtn}</span>
@@ -2308,10 +2760,10 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
       {activeTab === 'tutorials' && (
         <div className="space-y-6 animate-in fade-in">
           {/* Top Intro Card */}
-          <div className="bg-gradient-to-r from-zinc-950 via-zinc-900 to-amber-950 text-white rounded-2xl p-5 sm:p-6 border border-[#72202E]/40/30 shadow-md">
+          <div className="bg-gradient-to-r from-zinc-950 via-zinc-900 to-amber-950 text-white rounded-2xl p-5 sm:p-6 border border-[#9A7222]/40/30 shadow-md">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#72202E] text-white/20 text-amber-300 border border-[#72202E]/40/40 inline-flex items-center gap-1 mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#9A7222] text-white/20 text-amber-300 border border-[#9A7222]/40/40 inline-flex items-center gap-1 mb-2">
                   <Sparkles className="w-3 h-3 text-amber-300" />
                   <span>{lang === 'pt' ? 'Centro de Capacitação' : 'Centro de Aprendizaje'}</span>
                 </span>
@@ -2325,7 +2777,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 </p>
               </div>
 
-              <div className="w-12 h-12 rounded-2xl bg-[#72202E] text-white/10 border border-[#72202E]/40/30 flex items-center justify-center shrink-0 text-amber-400">
+              <div className="w-12 h-12 rounded-2xl bg-[#9A7222] text-white/10 border border-[#9A7222]/40/30 flex items-center justify-center shrink-0 text-amber-400">
                 <BookOpen className="w-6 h-6" />
               </div>
             </div>
@@ -2334,10 +2786,10 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
           {/* Two Main Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {/* Card 1: Pro Tutorial */}
-            <div className="bg-white border border-[#72202E]/30/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#72202E]/40 transition-all">
+            <div className="bg-white border border-[#9A7222]/30/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#9A7222]/40 transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#72202E]/10 text-[#72202E] border border-[#72202E]/30">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30">
                     💼 {lang === 'pt' ? 'Para a Profissional' : 'Para el Profesional'}
                   </span>
                   <span className="text-xs text-zinc-400 font-medium">5 {lang === 'pt' ? 'passos' : 'pasos'}</span>
@@ -2354,23 +2806,23 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
                 <div className="space-y-2 text-xs text-zinc-700 bg-zinc-50 rounded-xl p-3 border border-zinc-200 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">1</span>
                     <span>{lang === 'pt' ? 'Perfil, fotos e horário semanal com intervalos' : 'Perfil, fotos y horario semanal con intervalos'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">2</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">2</span>
                     <span>{lang === 'pt' ? 'Catálogo de procedimentos e prazos de retorno' : 'Catálogo de procedimientos y plazos de retorno'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">3</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">3</span>
                     <span>{lang === 'pt' ? 'Divulgação na bio do Instagram e QR Code físico' : 'Difusión en la bio de Instagram y Código QR'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">4</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">4</span>
                     <span>{lang === 'pt' ? 'Alertas sonoros e notificações no navegador' : 'Alertas sonoras y notificaciones en navegador'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">5</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">5</span>
                     <span>{lang === 'pt' ? 'Agenda diária e lembretes automáticos no WhatsApp' : 'Agenda diaria y recordatorios en WhatsApp'}</span>
                   </div>
                 </div>
@@ -2389,10 +2841,10 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
             </div>
 
             {/* Card 2: Client Tutorial */}
-            <div className="bg-white border border-[#72202E]/30/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#72202E]/40 transition-all">
+            <div className="bg-white border border-[#9A7222]/30/80 rounded-2xl p-5 shadow-xs flex flex-col justify-between hover:border-[#9A7222]/40 transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#72202E]/10 text-[#72202E] border border-[#72202E]/30">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#9A7222]/10 text-[#9A7222] border border-[#9A7222]/30">
                     🌸 {lang === 'pt' ? 'Para as Clientes' : 'Para los Clientes'}
                   </span>
                   <span className="text-xs text-zinc-400 font-medium">4 {lang === 'pt' ? 'passos' : 'pasos'}</span>
@@ -2409,19 +2861,19 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
 
                 <div className="space-y-2 text-xs text-zinc-700 bg-zinc-50 rounded-xl p-3 border border-zinc-200 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">1</span>
                     <span>{lang === 'pt' ? 'Escolha do serviço, fotos de trabalhos e valores' : 'Selección de servicio, fotos de trabajos y precios'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">2</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">2</span>
                     <span>{lang === 'pt' ? 'Seleção do dia e horário livre no calendário' : 'Selección de día y turno disponible en calendario'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">3</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">3</span>
                     <span>{lang === 'pt' ? 'Preenchimento rápido do Nome e WhatsApp' : 'Ingreso de Nombre y WhatsApp sin contraseñas'}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-[#72202E] text-white/20 text-[#72202E] flex items-center justify-center text-[10px] font-bold">4</span>
+                    <span className="w-5 h-5 rounded-md bg-[#9A7222] text-white/20 text-[#9A7222] flex items-center justify-center text-[10px] font-bold">4</span>
                     <span>{lang === 'pt' ? 'Confirmação na hora e envio direto no WhatsApp' : 'Confirmación inmediata y comprobante por WhatsApp'}</span>
                   </div>
                 </div>
@@ -2431,7 +2883,7 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenTutorial('client')}
-                  className="w-full py-2.5 px-4 rounded-xl bg-[#72202E] hover:bg-[#581520] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 border border-[#72202E]/30"
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#9A7222] hover:bg-[#7D5B18] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 border border-[#9A7222]/30"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>{lang === 'pt' ? 'Ver Tutorial da Cliente' : 'Ver Tutorial del Cliente'}</span>
@@ -2439,6 +2891,116 @@ export const ProfileAndShareManager: React.FC<ProfileAndShareManagerProps> = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+          <form onSubmit={handleUpdateCredentials} className="bg-white border border-zinc-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4 max-w-xl">
+            <div className="flex items-center gap-2.5 border-b border-zinc-100 pb-3">
+              <div className="w-9 h-9 rounded-xl bg-[#11100E] text-[#E6C280] flex items-center justify-center">
+                <KeyRound className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-900">
+                  {lang === 'pt' ? 'Acesso e Senha do Painel PRO' : 'Acceso y Contraseña del Panel PRO'}
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  {lang === 'pt' ? 'Altere seu e-mail ou senha de administrador.' : 'Actualiza tu email o contraseña de administrador.'}
+                </p>
+              </div>
+            </div>
+
+            {credError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                {credError}
+              </div>
+            )}
+            {credSuccess && (
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs">
+                {credSuccess}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1">
+                {lang === 'pt' ? 'E-mail de acesso' : 'Email de acceso'}
+              </label>
+              <input
+                type="email"
+                required
+                value={credEmail}
+                onChange={(e) => setCredEmail(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-zinc-700 mb-1">
+                {lang === 'pt' ? 'Senha atual *' : 'Contraseña actual *'}
+              </label>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  {lang === 'pt' ? 'Nova senha (mín. 8)' : 'Nueva contraseña (mín. 8)'}
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-zinc-700 mb-1">
+                  {lang === 'pt' ? 'Confirmar nova senha' : 'Confirmar nueva contraseña'}
+                </label>
+                <input
+                  type="password"
+                  minLength={8}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 text-xs text-zinc-900 focus:border-[#9A7222] outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-between gap-3">
+              <button
+                type="submit"
+                disabled={credSaving}
+                className="btn-tactile px-5 py-2.5 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-bold disabled:opacity-50"
+              >
+                {credSaving
+                  ? (lang === 'pt' ? 'Salvando...' : 'Guardando...')
+                  : (lang === 'pt' ? 'Atualizar Credenciais' : 'Actualizar Credenciales')}
+              </button>
+
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="btn-tactile px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>{lang === 'pt' ? 'Sair do painel' : 'Cerrar sesión'}</span>
+                </button>
+              )}
+            </div>
+          </form>
         </div>
       )}
     </div>

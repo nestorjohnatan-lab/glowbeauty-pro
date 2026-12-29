@@ -2,6 +2,23 @@ import crypto from 'node:crypto';
 import { Request, Response, NextFunction } from 'express';
 
 const FALLBACK_SECRET = 'glowbeauty-pro-default-jwt-secret-change-in-production-2026';
+const EXAMPLE_ENV_SECRET = 'super_secreto_para_firmar_tokens_glowbeauty_cambiar_en_vps_2026';
+
+export function assertAuthConfig(): void {
+  if (process.env.NODE_ENV === 'production') {
+    const secret = process.env.JWT_SECRET?.trim() || '';
+    if (
+      !secret ||
+      secret.length < 32 ||
+      secret === FALLBACK_SECRET ||
+      secret === EXAMPLE_ENV_SECRET
+    ) {
+      throw new Error(
+        'FATAL: JWT_SECRET debe definirse en producción con al menos 32 caracteres y sin usar valores de ejemplo.'
+      );
+    }
+  }
+}
 
 function getJwtSecret(): string {
   return process.env.JWT_SECRET || FALLBACK_SECRET;

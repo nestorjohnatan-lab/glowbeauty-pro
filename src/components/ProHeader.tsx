@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   BookOpen,
   ChevronDown,
-  X
+  X,
+  LogOut
 } from 'lucide-react';
 import { TRANSLATIONS, formatPrice } from '../utils/i18n';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
@@ -33,6 +34,7 @@ interface ProHeaderProps {
   onViewAppointment?: (appointmentId: string) => void;
   onOpenTutorial?: (tab?: 'pro' | 'client') => void;
   onOpenAiAssistant?: () => void;
+  onLogout?: () => void;
 }
 
 const LANGUAGES: { code: AppLanguage; flag: string; label: string; short: string }[] = [
@@ -56,7 +58,8 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
   onMarkAllNotificationsRead,
   onViewAppointment,
   onOpenTutorial,
-  onOpenAiAssistant
+  onOpenAiAssistant,
+  onLogout
 }) => {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.pt;
   const [showNotifMenu, setShowNotifMenu] = useState(false);
@@ -84,7 +87,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
   const currentLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FBF9F5]/95 backdrop-blur-md border-b border-[#EAE3D9] px-3 sm:px-6 py-2 sm:py-3 shadow-xs">
+    <header className="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E4D8C4] px-3 sm:px-6 py-2 sm:py-3 shadow-xs">
       <div className="max-w-6xl mx-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         {/* ============================================================== */}
         {/* ROW 1 (Mobile) / LEFT IDENTITY (Desktop)                        */}
@@ -94,7 +97,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {/* Avatar with luxury gold gradient ring */}
             <div className="relative shrink-0">
-              <div className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl p-0.5 bg-gradient-to-tr from-[#C4A480] via-[#E6C280] to-[#72202E] shadow-2xs sm:shadow-xs">
+              <div className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl p-0.5 bg-gradient-to-tr from-[#C9A24D] via-[#E6C280] to-[#9A7222] shadow-2xs sm:shadow-xs">
                 <img
                   src={profile.avatarUrl}
                   alt={profile.name}
@@ -110,10 +113,10 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
             {/* Name, PRO Badge & Business Subtitle */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="font-serif font-bold text-sm sm:text-base text-[#1F1E1D] truncate tracking-tight">
+                <span className="font-serif font-bold text-sm sm:text-base text-[#11100E] truncate tracking-tight">
                   {profile.name}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 bg-[#72202E]/10 text-[#72202E] rounded-md border border-[#72202E]/20 shrink-0 leading-none">
+                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 bg-[#9A7222]/10 text-[#9A7222] rounded-md border border-[#9A7222]/20 shrink-0 leading-none">
                   PRO
                 </span>
               </div>
@@ -126,7 +129,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
           {/* Mobile-Only CTA: Quick Catalog Preview Button */}
           <button
             onClick={onPreviewClientView}
-            className="sm:hidden h-8 px-3 rounded-none bg-[#72202E] hover:bg-[#581520] text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-xs active:scale-95 transition-all shrink-0"
+            className="btn-tactile sm:hidden h-8 px-3 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-xs shrink-0"
             title={t.previewClientBtn}
           >
             <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -137,7 +140,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
         {/* ============================================================== */}
         {/* ROW 2 (Mobile Sub-bar) / RIGHT ACTIONS (Desktop Unified Bar)    */}
         {/* ============================================================== */}
-        <div className="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t border-[#EAE3D9] sm:border-t-0 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t border-[#E4D8C4] sm:border-t-0 shrink-0">
           {/* Mobile-Only Business Name on Row 2 */}
           <div className="flex items-center gap-1.5 text-[11px] text-[#7A7169] min-w-0 flex-1 sm:hidden">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -150,11 +153,11 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
             {onOpenAiAssistant && (
               <button
                 onClick={onOpenAiAssistant}
-                className="h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F4EFEB] hover:bg-[#EAE3D9] border border-[#E3DACF] text-[#72202E] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 shrink-0"
+                className="btn-tactile h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#9A7222] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs shrink-0"
                 title={lang === 'pt' ? 'Assistente IA para responder clientes' : 'Asistente IA para responder clientas'}
                 aria-label="Asistente IA"
               >
-                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#72202E] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] shrink-0" />
                 <span className="hidden xs:inline">{lang === 'pt' ? 'Assistente IA' : 'Asistente IA'}</span>
                 <span className="xs:hidden">IA</span>
               </button>
@@ -164,11 +167,11 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
             {onOpenTutorial && (
               <button
                 onClick={() => onOpenTutorial('pro')}
-                className="h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F4EFEB] hover:bg-[#EAE3D9] border border-[#E3DACF] text-[#1F1E1D] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs active:scale-95 shrink-0"
+                className="btn-tactile h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#11100E] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs shrink-0"
                 title={t.tutorialTitle || 'Guía y Tutoriales'}
                 aria-label="Tutorial"
               >
-                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#72202E] shrink-0" />
+                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] shrink-0" />
                 <span>{t.tutorialBtn || 'Tutorial'}</span>
               </button>
             )}
@@ -184,19 +187,19 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                 }}
                 className={`relative h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl transition-all border shrink-0 ${
                   unreadNotificationsCount > 0
-                    ? 'bg-[#72202E]/10 hover:bg-[#72202E]/20 border-[#72202E]/30 text-[#72202E] shadow-2xs'
-                    : 'bg-[#F4EFEB] hover:bg-[#EAE3D9] border-[#E3DACF] text-[#7A7169]'
+                    ? 'bg-[#9A7222]/10 hover:bg-[#9A7222]/20 border-[#9A7222]/30 text-[#9A7222] shadow-2xs'
+                    : 'bg-[#F2E9DA] hover:bg-[#E4D8C4] border-[#D9CBB4] text-[#7A7169]'
                 }`}
                 title={t.notifCenterTitle || 'Notificaciones de Reservas'}
                 aria-label="Notificaciones"
               >
                 {unreadNotificationsCount > 0 ? (
-                  <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#72202E] animate-wiggle" />
+                  <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] animate-wiggle" />
                 ) : (
                   <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7A7169]" />
                 )}
                 {unreadNotificationsCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#72202E] text-white text-[9px] sm:text-[10px] font-bold flex items-center justify-center shadow-xs border-2 border-white">
+                  <span className="tabular-nums absolute -top-1 -right-1 min-w-[16px] h-4 sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#11100E] text-[#E6C280] text-[9px] sm:text-[10px] font-bold flex items-center justify-center shadow-xs border-2 border-[#FAF6EE]">
                     {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
                   </span>
                 )}
@@ -212,7 +215,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                   />
 
                   {/* Notification Container: Fixed sheet on mobile (inset-x-3), Absolute dropdown on desktop */}
-                  <div className="fixed inset-x-3 top-20 sm:top-full sm:absolute sm:right-0 sm:inset-x-auto sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 bg-white border border-zinc-200/90 rounded-2xl shadow-2xl p-3.5 z-50 animate-in fade-in slide-in-from-top-2 flex flex-col max-h-[80vh] sm:max-h-[520px]">
+                  <div className="modal-enter fixed inset-x-3 top-20 sm:top-full sm:absolute sm:right-0 sm:inset-x-auto sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 bg-[#FAF6EE] border border-[#D9CBB4] rounded-2xl shadow-2xl p-3.5 z-50 flex flex-col max-h-[80vh] sm:max-h-[520px]">
                     {/* Popover Header */}
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-100 shrink-0">
                       <div className="flex items-center gap-2">
@@ -475,7 +478,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
             {/* 4. Desktop-Only CTA Button */}
             <button
               onClick={onPreviewClientView}
-              className="hidden sm:flex h-10 px-5 rounded-none bg-[#72202E] hover:bg-[#581520] text-white text-xs font-semibold uppercase tracking-[0.15em] items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0"
+              className="hidden sm:flex h-10 px-5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] text-white text-xs font-semibold uppercase tracking-[0.15em] items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0"
               title={t.previewClientBtn}
             >
               <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -484,6 +487,19 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                 {lang === 'pt' ? 'Catálogo' : lang === 'es' ? 'Catálogo' : 'Catalog'}
               </span>
             </button>
+
+            {/* 5. Logout Button */}
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="btn-tactile h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-[#F2E9DA] hover:bg-rose-50 border border-[#D9CBB4] hover:border-rose-300 text-[#5A524C] hover:text-rose-700 flex items-center justify-center shrink-0"
+                title={lang === 'pt' ? 'Sair do painel' : lang === 'es' ? 'Cerrar sesión' : 'Log out'}
+                aria-label={lang === 'pt' ? 'Sair do painel' : lang === 'es' ? 'Cerrar sesión' : 'Log out'}
+              >
+                <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>

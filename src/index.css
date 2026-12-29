@@ -5,11 +5,13 @@
     --font-serif: 'Cormorant Garamond', serif;
     --font-script: 'Alex Brush', cursive;
     --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   body {
-    background-color: #FBF9F5;
-    color: #1F1E1D;
+    background-color: #FAF6EE;
+    color: #11100E;
     font-family: 'Plus Jakarta Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -25,18 +27,64 @@
   }
 }
 
+/* Precision & Micro-interaction Utilities (Emil Kowalski + Impeccable) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-tactile {
+  transition: transform 150ms var(--ease-tactile), background-color 150ms var(--ease-tactile), border-color 150ms var(--ease-tactile), color 150ms var(--ease-tactile), opacity 150ms var(--ease-tactile);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.card-editorial {
+  transition: transform 220ms var(--ease-out-expo), border-color 180ms var(--ease-tactile), box-shadow 220ms var(--ease-out-expo);
+}
+
+.card-editorial:hover {
+  transform: translateY(-2px);
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-enter {
+  animation: modalEnter 240ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-tactile,
+  .card-editorial,
+  .modal-enter {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 /* Custom scrollbar styling for elegance */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F4EFEB;
+  background: #F2E9DA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C4A480;
+  background: #C9A24D;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #72202E;
+  background: #9A7222;
 }

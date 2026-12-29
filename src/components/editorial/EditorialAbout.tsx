@@ -42,26 +42,27 @@ const PILLARS = [
 
 export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookClick }) => {
   return (
-    <section id="sobre-nosotros" className="py-24 bg-[#FBF9F5]">
+    <section id="sobre-nosotros" className="py-24 bg-[#FAF6EE]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           
           {/* Left Column: Story & Pillars */}
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-2">
-              <span className="text-xs uppercase tracking-[0.25em] text-[#72202E] font-semibold block">
+              <span className="text-xs uppercase tracking-[0.25em] text-[#9A7222] font-semibold block">
                 Nossa Filosofia
               </span>
-              <h2 className="text-3xl sm:text-5xl font-serif text-[#1F1E1D] uppercase leading-tight">
+              <h2 className="text-3xl sm:text-5xl font-serif text-[#11100E] uppercase leading-tight">
                 More than a beauty
-                <span className="font-script-luxury text-4xl sm:text-6xl text-[#72202E] lowercase block mt-1">
+                <span className="font-script-luxury text-4xl sm:text-6xl text-[#9A7222] lowercase block mt-1">
                   salon
                 </span>
               </h2>
             </div>
 
             <p className="text-sm text-[#5A524C] leading-relaxed max-w-xl">
-              Cada atendimento é pensado para ser um momento de autocuidado, tranquilidade e sofisticação, onde a excelência técnica se une ao carinho de um serviço exclusivo.
+              {profile.bio?.trim() ||
+                'Cada atendimento é pensado para ser um momento de autocuidado, tranquilidade e sofisticação, onde a excelência técnica se une ao carinho de um serviço exclusivo.'}
             </p>
 
             {/* 6 Pillars Grid */}
@@ -70,11 +71,11 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
                 const IconComponent = p.icon;
                 return (
                   <div key={i} className="flex items-start gap-3.5">
-                    <div className="p-2.5 rounded-full bg-[#F4EFEB] border border-[#E3DACF] text-[#72202E] shrink-0">
+                    <div className="p-2.5 rounded-full bg-[#F2E9DA] border border-[#D9CBB4] text-[#9A7222] shrink-0">
                       <IconComponent className="w-4 h-4" />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#1F1E1D]">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#11100E]">
                         {p.title}
                       </h4>
                       <p className="text-xs text-[#7A7169] leading-snug">
@@ -89,7 +90,7 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
             <div className="pt-4">
               <button
                 onClick={onBookClick}
-                className="px-8 py-3.5 bg-[#72202E] hover:bg-[#581520] text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
+                className="px-8 py-3.5 bg-[#9A7222] hover:bg-[#7D5B18] text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors"
               >
                 Conheça Nossos Horários
               </button>
@@ -98,19 +99,24 @@ export const EditorialAbout: React.FC<EditorialAboutProps> = ({ profile, onBookC
 
           {/* Right Column: Studio Interior Atmosphere */}
           <div className="lg:col-span-5 relative">
-            <div className="relative overflow-hidden rounded-2xl shadow-xl border border-[#E3DACF] aspect-[4/5] bg-[#EAE3D9]">
+            <div className="relative overflow-hidden rounded-2xl shadow-xl border border-[#D9CBB4] aspect-[4/5] bg-[#E4D8C4]">
               <img
-                src="https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=900&auto=format&fit=crop&q=80"
-                alt="Studio Interior"
+                src={
+                  profile.workspacePhotoUrl ||
+                  profile.salonPhotos?.[0]?.url ||
+                  profile.coverUrl ||
+                  'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=900&auto=format&fit=crop&q=80'
+                }
+                alt={profile.businessName || 'Studio Interior'}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               
               {/* Studio Address Pill */}
               <div className="absolute bottom-6 inset-x-6 bg-white/90 backdrop-blur-md p-4 rounded-xl border border-white/80 space-y-1">
-                <div className="flex items-center gap-2 text-[#72202E]">
+                <div className="flex items-center gap-2 text-[#9A7222]">
                   <MapPin className="w-4 h-4 shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#1F1E1D]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#11100E]">
                     {profile.businessName || 'Estúdio Exclusivo'}
                   </span>
                 </div>

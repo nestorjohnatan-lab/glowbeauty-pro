@@ -11,7 +11,7 @@ interface EditorialFooterProps {
 
 export const EditorialFooter: React.FC<EditorialFooterProps> = ({ profile, onBookClick, onOpenAdminLogin }) => {
   return (
-    <footer id="contacto" className="bg-[#1F1E1D] text-[#EAE3D9] pt-16 pb-12 border-t border-[#33302D]">
+    <footer id="contacto" className="bg-[#11100E] text-[#E4D8C4] pt-16 pb-12 border-t border-[#292622]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
           
@@ -32,7 +32,7 @@ export const EditorialFooter: React.FC<EditorialFooterProps> = ({ profile, onBoo
                   href={`https://instagram.com/${profile.instagram.replace('@', '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2.5 rounded-full bg-[#2C2926] hover:bg-[#72202E] text-white transition-colors"
+                  className="p-2.5 rounded-full bg-[#1C1A17] hover:bg-[#9A7222] text-white transition-colors"
                   title="Instagram"
                 >
                   <Instagram className="w-4 h-4" />
@@ -42,7 +42,7 @@ export const EditorialFooter: React.FC<EditorialFooterProps> = ({ profile, onBoo
                 href={`https://wa.me/${cleanPhoneNumber(profile.whatsapp)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="p-2.5 rounded-full bg-[#2C2926] hover:bg-[#128C7E] text-white transition-colors"
+                className="p-2.5 rounded-full bg-[#1C1A17] hover:bg-[#128C7E] text-white transition-colors"
                 title="WhatsApp"
               >
                 <Phone className="w-4 h-4" />
@@ -100,7 +100,7 @@ export const EditorialFooter: React.FC<EditorialFooterProps> = ({ profile, onBoo
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-[#33302D] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#7A7169] gap-4">
+        <div className="pt-8 border-t border-[#292622] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#7A7169] gap-4">
           <p>© {new Date().getFullYear()} {profile.businessName || 'GlowBeauty Pro'}. Todos os direitos reservados.</p>
           <div className="flex items-center gap-4">
             <p className="flex items-center gap-1">
