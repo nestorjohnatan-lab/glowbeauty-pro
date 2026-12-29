@@ -215,21 +215,21 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
 
         <button
           onClick={handleOpenCreate}
-          className="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 font-bold text-sm shadow-sm shrink-0"
+          className="btn-tactile inline-flex items-center justify-center gap-2 px-5 py-3 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 font-semibold text-xs uppercase tracking-[0.16em] shadow-sm shrink-0"
         >
-          <Plus className="w-4 h-4 stroke-[3]" />
+          <Plus className="w-4 h-4 stroke-[2.5]" />
           <span>{t.addServiceBtn}</span>
         </button>
       </div>
 
-      {/* Category Filter Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      {/* Category Filter Tabs (Editorial underline) */}
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-[#D9CBB4] no-scrollbar">
         <button
           onClick={() => setSelectedFilterCategory('todos')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+          className={`btn-tactile px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] whitespace-nowrap border-b-2 -mb-[1px] ${
             selectedFilterCategory === 'todos'
-              ? 'btn-tactile bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
-              : 'btn-tactile bg-[#FAF6EE] text-[#5A524C] hover:bg-[#F2E9DA] border border-[#D9CBB4]'
+              ? 'border-[#9A7222] text-[#9A7222]'
+              : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
           }`}
         >
           <span className="tabular-nums">{getCategoryLabel('todos', lang)} ({services.length})</span>
@@ -240,32 +240,31 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
             <button
               key={cat.id}
               onClick={() => setSelectedFilterCategory(cat.id)}
-              className={`btn-tactile px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 ${
+              className={`btn-tactile px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] whitespace-nowrap flex items-center gap-1.5 border-b-2 -mb-[1px] ${
                 selectedFilterCategory === cat.id
-                  ? 'bg-[#11100E] text-[#E6C280] border border-[#C9A24D]/45 font-bold shadow-xs'
-                  : 'bg-[#FAF6EE] text-[#5A524C] hover:bg-[#F2E9DA] border border-[#D9CBB4]'
+                  ? 'border-[#9A7222] text-[#9A7222]'
+                  : 'border-transparent text-[#7A7169] hover:text-[#11100E]'
               }`}
             >
-              <span>{cat.icon}</span>
               <span>{getCategoryLabel(cat.id, lang)}</span>
-              <span className="tabular-nums opacity-70 text-[10px]">({count})</span>
+              <span className="tabular-nums opacity-75 text-[10px]">({count})</span>
             </button>
           );
         })}
       </div>
 
       {/* Services Grid with Photos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredServices.map((service) => (
           <div
             key={service.id}
-            className={`card-editorial group bg-[#FAF6EE] border rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#9A7222] shadow-xs hover:shadow-md ${
+            className={`card-editorial group bg-[#FAF6EE] border overflow-hidden flex flex-col justify-between hover:border-[#9A7222] shadow-xs hover:shadow-md ${
               service.isActive ? 'border-[#D9CBB4]' : 'border-[#D9CBB4] opacity-60'
             }`}
           >
             <div>
               {/* Photo Banner with Badges */}
-              <div className="relative h-44 w-full bg-zinc-100 overflow-hidden">
+              <div className="relative h-44 w-full bg-[#F2E9DA] overflow-hidden">
                 {service.imageUrl ? (
                   <img
                     src={service.imageUrl}
@@ -274,7 +273,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                     loading="lazy"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 bg-zinc-100">
+                  <div className="w-full h-full flex flex-col items-center justify-center text-[#7A7169] bg-[#F2E9DA]">
                     <ImageIcon className="w-8 h-8 mb-1 opacity-50 text-[#C9A24D]" />
                     <span className="text-xs">{lang === 'pt' ? 'Sem foto cadastrada' : 'Sin foto'}</span>
                   </div>
@@ -322,16 +321,16 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
 
               {/* Quick Photo Presets Drawer on Card */}
               {quickPhotoServiceId === service.id && (
-                <div className="bg-zinc-50 p-3 border-b border-zinc-200 space-y-2 animate-fade-in">
+                <div className="bg-[#FAF6EE] p-3 border-b border-[#D9CBB4] space-y-2 animate-fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-zinc-900 flex items-center gap-1">
+                    <span className="text-[11px] font-semibold text-[#11100E] flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-[#9A7222]" />
                       {lang === 'pt' ? 'Clique para trocar e salvar a foto:' : 'Elige una foto:'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setQuickPhotoServiceId(null)}
-                      className="p-1 rounded text-zinc-400 hover:text-zinc-700"
+                      className="p-1 rounded text-[#7A7169] hover:text-[#5A524C]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -344,8 +343,8 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                         onClick={() => handleQuickChangePhoto(service.id, preset.url)}
                         className={`aspect-square rounded-lg overflow-hidden border transition-all ${
                           service.imageUrl === preset.url
-                            ? 'border-amber-500 ring-2 ring-amber-400'
-                            : 'border-zinc-200 opacity-80 hover:opacity-100 hover:border-[#9A7222]/40'
+                            ? 'border-[#9A7222] ring-2 ring-[#9A7222]'
+                            : 'border-[#D9CBB4] opacity-80 hover:opacity-100 hover:border-[#9A7222]/40'
                         }`}
                         title={preset.label}
                       >
@@ -359,15 +358,15 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
               {/* Service Info Content */}
               <div className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold text-base text-zinc-950 group-hover:text-[#9A7222] transition-colors line-clamp-1">
+                  <h3 className="font-semibold text-base text-[#11100E] group-hover:text-[#9A7222] transition-colors line-clamp-1">
                     {service.name}
                   </h3>
-                  <span className="text-[11px] text-zinc-600 uppercase tracking-wider bg-zinc-100 px-2 py-0.5 rounded shrink-0 border border-zinc-200 font-medium">
+                  <span className="text-[11px] text-[#5A524C] uppercase tracking-wider bg-[#F2E9DA] px-2 py-0.5 rounded shrink-0 border border-[#D9CBB4] font-medium">
                     {getCategoryLabel(service.category, lang)}
                   </span>
                 </div>
 
-                <p className="text-xs text-zinc-600 line-clamp-2 leading-relaxed">
+                <p className="text-xs text-[#5A524C] line-clamp-2 leading-relaxed">
                   {service.description || (lang === 'pt' ? 'Procedimento personalizado de beleza.' : 'Servicio personalizado.')}
                 </p>
 
@@ -382,12 +381,12 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
             </div>
 
             {/* Bottom Controls */}
-            <div className="p-4 pt-2 border-t border-zinc-100 flex items-center justify-between gap-2">
+            <div className="p-4 pt-2 border-t border-[#E4D8C4] flex items-center justify-between gap-2">
               <button
                 onClick={() => onUpdateService(service.id, { isActive: !service.isActive })}
                 className={`p-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors ${
                   service.isActive
-                    ? 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                    ? 'text-[#5A524C] hover:text-[#11100E] hover:bg-[#F2E9DA]'
                     : 'text-[#9A7222] bg-[#F2E9DA] border border-[#9A7222]/30'
                 }`}
                 title={service.isActive ? 'Pausar serviço' : 'Ativar serviço'}
@@ -401,7 +400,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => handleOpenEdit(service)}
-                  className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-colors border border-zinc-200 hover:border-[#9A7222]/40"
+                  className="px-3 py-1.5 rounded-lg bg-[#F2E9DA] hover:bg-[#E4D8C4] text-[#11100E] text-xs font-semibold flex items-center gap-1 transition-colors border border-[#D9CBB4] hover:border-[#9A7222]/40"
                 >
                   <Edit2 className="w-3.5 h-3.5 text-[#9A7222]" />
                   <span>{t.editServiceBtn}</span>
@@ -412,7 +411,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                       onDeleteService(service.id);
                     }
                   }}
-                  className="p-1.5 rounded-lg hover:bg-red-50 text-zinc-400 hover:text-red-600 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-red-50 text-[#7A7169] hover:text-red-600 transition-colors"
                   title="Excluir"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -425,21 +424,21 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
 
       {/* Modal: Add or Edit Service with Full Photo Customizer */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white border border-zinc-200 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11100E]/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white border border-[#D9CBB4] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
             {/* Modal Header */}
-            <div className="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-zinc-200 flex items-center justify-between z-10">
+            <div className="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-[#D9CBB4] flex items-center justify-between z-10">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-[#9A7222]/10 border border-[#9A7222]/30 flex items-center justify-center text-[#9A7222]">
                   <Sparkles className="w-4 h-4" />
                 </div>
-                <h2 className="text-lg font-bold text-zinc-950">
+                <h2 className="text-lg font-bold text-[#11100E]">
                   {editingServiceId ? t.editServiceBtn : t.addServiceBtn}
                 </h2>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100"
+                className="p-1.5 rounded-lg text-[#7A7169] hover:text-[#5A524C] hover:bg-[#F2E9DA]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -454,21 +453,21 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                 </label>
 
                 {/* Photo Preview */}
-                <div className="relative h-40 w-full rounded-xl bg-zinc-100 border border-zinc-200 overflow-hidden flex items-center justify-center">
+                <div className="relative h-40 w-full rounded-xl bg-[#F2E9DA] border border-[#D9CBB4] overflow-hidden flex items-center justify-center">
                   {imageUrl ? (
                     <>
                       <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => setImageUrl('')}
-                        className="absolute top-2 right-2 p-1 rounded-full bg-zinc-950/70 text-white hover:bg-red-600 transition-colors"
+                        className="absolute top-2 right-2 p-1 rounded-full bg-[#11100E]/70 text-white hover:bg-red-600 transition-colors"
                         title="Remover foto"
                       >
                         <X className="w-4 h-4" />
                       </button>
                     </>
                   ) : (
-                    <div className="text-center p-4 text-zinc-400">
+                    <div className="text-center p-4 text-[#7A7169]">
                       <ImageIcon className="w-8 h-8 mx-auto mb-1 opacity-50 text-[#9A7222]" />
                       <span className="text-xs block">
                         {lang === 'pt' ? 'Nenhuma foto selecionada' : 'Sin foto seleccionada'}
@@ -480,7 +479,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                 {/* Upload or Link input */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] text-zinc-600 font-medium flex items-center gap-1 mb-1">
+                    <label className="text-[11px] text-[#5A524C] font-medium flex items-center gap-1 mb-1">
                       <LinkIcon className="w-3 h-3 text-[#9A7222]" />
                       {lang === 'pt' ? 'Link da Imagem (URL):' : 'URL de imagen:'}
                     </label>
@@ -489,12 +488,12 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                       value={imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
                       placeholder="https://images.unsplash.com/..."
-                      className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                      className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-lg px-3 py-2 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-zinc-600 font-medium flex items-center gap-1 mb-1">
+                    <label className="text-[11px] text-[#5A524C] font-medium flex items-center gap-1 mb-1">
                       <Upload className="w-3 h-3 text-[#9A7222]" />
                       {lang === 'pt' ? 'Ou envie do seu celular/PC:' : 'O subir foto:'}
                     </label>
@@ -502,14 +501,14 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                       type="file"
                       accept="image/*"
                       onChange={handleFileUpload}
-                      className="w-full text-xs text-zinc-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-zinc-200 file:text-zinc-900 hover:file:bg-zinc-300 cursor-pointer"
+                      className="w-full text-xs text-[#5A524C] file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#E4D8C4] file:text-[#11100E] hover:file:bg-zinc-300 cursor-pointer"
                     />
                   </div>
                 </div>
 
                 {/* Preset Suggestions */}
                 <div className="pt-1">
-                  <span className="text-[11px] text-zinc-600 block mb-1.5 font-medium">
+                  <span className="text-[11px] text-[#5A524C] block mb-1.5 font-medium">
                     ✨ {t.presetPhotos}
                   </span>
                   <div className="grid grid-cols-5 gap-1.5">
@@ -520,8 +519,8 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                         onClick={() => setImageUrl(preset.url)}
                         className={`group relative rounded-lg overflow-hidden border aspect-square ${
                           imageUrl === preset.url
-                            ? 'border-amber-500 ring-2 ring-amber-400'
-                            : 'border-zinc-200 opacity-80 hover:opacity-100 hover:border-[#9A7222]/40'
+                            ? 'border-[#9A7222] ring-2 ring-[#9A7222]'
+                            : 'border-[#D9CBB4] opacity-80 hover:opacity-100 hover:border-[#9A7222]/40'
                         }`}
                         title={preset.label}
                       >
@@ -538,7 +537,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
               {/* Basic Fields */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     {t.serviceName} *
                   </label>
                   <input
@@ -547,18 +546,18 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={lang === 'pt' ? 'Ex: Volume Brasileiro Efeito Boneca' : 'Ej: Volumen Ruso'}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3.5 py-2.5 text-sm text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     {t.serviceCategory}
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as ServiceCategory)}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3.5 py-2.5 text-sm text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -569,7 +568,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     {t.servicePriceInput} *
                   </label>
                   <div className="relative">
@@ -583,30 +582,30 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
                       placeholder="150"
-                      className="w-full bg-zinc-50 border border-zinc-300 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                      className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                     {t.serviceDurationInput}
                   </label>
                   <div className="relative">
-                    <Clock className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
+                    <Clock className="w-4 h-4 absolute left-3 top-3 text-[#7A7169]" />
                     <input
                       type="number"
                       min="15"
                       step="15"
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(e.target.value)}
-                      className="w-full bg-zinc-50 border border-zinc-300 rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                      className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl pl-9 pr-3.5 py-2.5 text-sm text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1 flex items-center gap-1">
+                  <label className="block text-xs font-semibold text-[#5A524C] mb-1 flex items-center gap-1">
                     <RotateCw className="w-3.5 h-3.5 text-[#9A7222]" />
                     <span>{t.maintenanceCycleDays}</span>
                   </label>
@@ -617,9 +616,9 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                     value={suggestedMaintenanceDays}
                     onChange={(e) => setSuggestedMaintenanceDays(e.target.value)}
                     placeholder="21"
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-xl px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl px-3.5 py-2.5 text-sm text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
-                  <span className="text-[10px] text-zinc-500 mt-1 block">
+                  <span className="text-[10px] text-[#7A7169] mt-1 block">
                     {lang === 'pt' ? 'Gera lembrete de retorno automático no WhatsApp' : 'Dispara alerta de retoque'}
                   </span>
                 </div>
@@ -627,7 +626,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5A524C] mb-1">
                   {t.serviceDescription}
                 </label>
                 <textarea
@@ -635,19 +634,19 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={lang === 'pt' ? 'Descreva os benefícios, técnica utilizada e resultado final...' : 'Descripción del servicio...'}
-                  className="w-full bg-zinc-50 border border-zinc-300 rounded-xl p-3 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                  className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-xl p-3 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                 />
               </div>
 
               {/* Popular Checkbox */}
-              <label className="flex items-center gap-2 cursor-pointer bg-zinc-50 p-3 rounded-xl border border-zinc-200">
+              <label className="flex items-center gap-2 cursor-pointer bg-[#FAF6EE] p-3 rounded-xl border border-[#D9CBB4]">
                 <input
                   type="checkbox"
                   checked={popular}
                   onChange={(e) => setPopular(e.target.checked)}
-                  className="rounded border-zinc-300 text-[#C9A24D] focus:ring-amber-400"
+                  className="rounded border-[#CCBA9E] text-[#C9A24D] focus:ring-[#9A7222]"
                 />
-                <span className="text-xs text-zinc-800 font-medium">
+                <span className="text-xs text-[#11100E] font-medium">
                   🌟 {lang === 'pt' ? 'Destacar como "Mais Pedido" no catálogo' : 'Destacar como popular'}
                 </span>
               </label>
@@ -655,7 +654,7 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
               {/* Pre & Post Care Instructions */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#5A524C] mb-1">
                     {t.prepTips}
                   </label>
                   <textarea
@@ -663,11 +662,11 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                     value={prepInstructions}
                     onChange={(e) => setPrepInstructions(e.target.value)}
                     placeholder={lang === 'pt' ? 'Ex: Chegar sem rímel ou óleos...' : 'Recomendaciones previas...'}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-2.5 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-lg p-2.5 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-zinc-600 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#5A524C] mb-1">
                     {t.aftercareTips}
                   </label>
                   <textarea
@@ -675,17 +674,17 @@ export const ServiceCatalogManager: React.FC<ServiceCatalogManagerProps> = ({
                     value={careInstructions}
                     onChange={(e) => setCareInstructions(e.target.value)}
                     placeholder={lang === 'pt' ? 'Ex: Não molhar em 24h, pentear diariamente...' : 'Cuidados posteriores...'}
-                    className="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-2.5 text-xs text-zinc-900 focus:bg-white focus:outline-none focus:border-[#9A7222]"
+                    className="w-full bg-[#FAF6EE] border border-[#CCBA9E] rounded-lg p-2.5 text-xs text-[#11100E] focus:bg-white focus:outline-none focus:border-[#9A7222]"
                   />
                 </div>
               </div>
 
               {/* Buttons */}
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-100">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E4D8C4]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-zinc-600 hover:text-zinc-900 text-xs font-medium"
+                  className="px-4 py-2.5 rounded-xl text-[#5A524C] hover:text-[#11100E] text-xs font-medium"
                 >
                   {t.close}
                 </button>

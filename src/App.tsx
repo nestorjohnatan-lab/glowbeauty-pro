@@ -574,6 +574,8 @@ export default function App() {
             onPreviewClientView={() => handleToggleViewMode('client')}
             lang={lang}
             onChangeLang={handleChangeLanguage}
+            currentTab={proTab}
+            onSelectTab={setProTab}
             notifications={notifications}
             unreadNotificationsCount={unreadNotificationsCount}
             notificationPermission={notificationPermission}
@@ -594,7 +596,7 @@ export default function App() {
             onLogout={handleLogout}
           />
 
-          <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 pb-24">
+          <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 pb-24 md:pb-12">
             {apiError && (
               <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between gap-3">
                 <span>{apiError}</span>

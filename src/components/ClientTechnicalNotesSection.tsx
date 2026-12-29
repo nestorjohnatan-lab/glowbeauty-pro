@@ -113,8 +113,8 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
       <div className="bg-gradient-to-r from-zinc-950 via-zinc-900 to-amber-950 text-white rounded-2xl p-5 sm:p-6 shadow-md border border-[#9A7222]/40/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222] text-white/20 text-amber-300 border border-[#9A7222]/40/30 flex items-center gap-1.5">
-              <ClipboardList className="w-3.5 h-3.5 text-amber-400" />
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#9A7222] text-white/20 text-[#E6C280] border border-[#9A7222]/40/30 flex items-center gap-1.5">
+              <ClipboardList className="w-3.5 h-3.5 text-[#C9A24D]" />
               <span>{stats.total} {lang === 'pt' ? 'fichas registradas' : 'fichas técnicas'}</span>
             </span>
             {stats.withAllergies > 0 && (
@@ -158,12 +158,12 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedFilter === item.id
                   ? 'bg-[#9A7222] text-white shadow-xs'
-                  : 'bg-white text-zinc-700 hover:bg-zinc-50 border border-zinc-200'
+                  : 'bg-white text-[#5A524C] hover:bg-[#FAF6EE] border border-[#D9CBB4]'
               }`}
             >
               <span>{item.label}</span>
               <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                selectedFilter === item.id ? 'bg-zinc-950/20 text-zinc-950' : 'bg-zinc-100 text-zinc-500'
+                selectedFilter === item.id ? 'bg-[#11100E]/20 text-[#11100E]' : 'bg-[#F2E9DA] text-[#7A7169]'
               }`}>
                 {item.count}
               </span>
@@ -173,30 +173,30 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
 
         {/* Search */}
         <div className="relative min-w-[260px]">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
+          <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#7A7169]" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={t.searchClientNotesPlaceholder}
-            className="w-full bg-white border border-zinc-200 rounded-xl pl-9 pr-3 py-2 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222] shadow-xs"
+            className="w-full bg-white border border-[#D9CBB4] rounded-xl pl-9 pr-3 py-2 text-xs text-[#11100E] placeholder-[#8C827A] focus:outline-none focus:border-[#9A7222] focus:ring-1 focus:ring-[#9A7222] shadow-xs"
           />
         </div>
       </div>
 
       {/* Grid of Client Cards */}
       {filteredNotes.length === 0 ? (
-        <div className="bg-white border border-zinc-200 rounded-2xl p-10 text-center text-zinc-500 space-y-3 shadow-xs">
+        <div className="bg-white border border-[#D9CBB4] rounded-2xl p-10 text-center text-[#7A7169] space-y-3 shadow-xs">
           <ClipboardList className="w-12 h-12 mx-auto text-zinc-300 stroke-[1.5]" />
-          <h3 className="text-sm font-semibold text-zinc-800">{t.noNotesFound}</h3>
-          <p className="text-xs text-zinc-500 max-w-md mx-auto">
+          <h3 className="text-sm font-semibold text-[#11100E]">{t.noNotesFound}</h3>
+          <p className="text-xs text-[#7A7169] max-w-md mx-auto">
             {lang === 'pt'
               ? 'Registre a primeira ficha técnica com mapeamento de cílios, tons de maquiagem ou formatos de unhas para ter acesso rápido durante os atendimentos.'
               : 'Registra la primera ficha técnica con mapeo de pestañas, tonos de maquillaje o formatos de uñas para tener acceso rápido durante las citas.'}
           </p>
           <button
             onClick={() => onOpenNoteModal()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#9A7222] text-white hover:bg-[#9A7222] text-zinc-950 font-bold text-xs shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#9A7222] text-white hover:bg-[#9A7222] text-[#11100E] font-bold text-xs shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 stroke-[3]" />
             <span>{t.btnNewClientNote}</span>
@@ -215,7 +215,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                 className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all hover:shadow-md flex flex-col justify-between gap-4 ${
                   hasAllergies
                     ? 'border-red-200 ring-1 ring-red-400/20'
-                    : 'border-zinc-200 hover:border-[#9A7222]/30'
+                    : 'border-[#D9CBB4] hover:border-[#9A7222]/30'
                 }`}
               >
                 {/* Top: Avatar, Name, Phone & Allergy Badge */}
@@ -227,7 +227,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="font-bold text-sm sm:text-base text-zinc-950 truncate">
+                          <h3 className="font-bold text-sm sm:text-base text-[#11100E] truncate">
                             {note.clientName}
                           </h3>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F2E9DA] text-[#9A7222] border border-[#E4D8C4]">
@@ -235,12 +235,12 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                           </span>
                         </div>
                         {note.clientPhone ? (
-                          <div className="flex items-center gap-1.5 text-xs text-zinc-500 mt-0.5">
+                          <div className="flex items-center gap-1.5 text-xs text-[#7A7169] mt-0.5">
                             <Phone className="w-3 h-3 text-emerald-600 shrink-0" />
                             <span>{note.clientPhone}</span>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 italic">Sin teléfono registrado</span>
+                          <span className="text-[11px] text-[#7A7169] italic">Sin teléfono registrado</span>
                         )}
                       </div>
                     </div>
@@ -248,7 +248,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleCopySummary(note)}
-                        className="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors"
+                        className="p-1.5 rounded-xl text-[#7A7169] hover:text-[#11100E] hover:bg-[#F2E9DA] transition-colors"
                         title={t.copySummaryBtn}
                       >
                         {copiedId === note.id ? (
@@ -282,19 +282,19 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                           <Eye className="w-3.5 h-3.5 text-[#9A7222]" />
                           <span>{lang === 'pt' ? 'Cílios / Lashes' : 'Pestañas'}</span>
                         </div>
-                        <div className="flex items-center gap-2 flex-wrap text-zinc-800 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap text-[#11100E] text-xs">
                           {note.lashCurvature && (
                             <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D8C4] font-semibold text-[#11100E]">
                               {note.lashCurvature}
                             </span>
                           )}
                           {note.lashThickness && (
-                            <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D8C4] font-medium text-zinc-700">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D8C4] font-medium text-[#5A524C]">
                               {note.lashThickness}
                             </span>
                           )}
                           {note.lashLengths && (
-                            <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D8C4] font-medium text-zinc-700">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D8C4] font-medium text-[#5A524C]">
                               {note.lashLengths}
                             </span>
                           )}
@@ -305,8 +305,8 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                           )}
                         </div>
                         {note.lashAdhesive && (
-                          <p className="text-[11px] text-zinc-500 pt-0.5">
-                            <span className="font-semibold text-zinc-700">Adhesivo:</span> {note.lashAdhesive}
+                          <p className="text-[11px] text-[#7A7169] pt-0.5">
+                            <span className="font-semibold text-[#5A524C]">Adhesivo:</span> {note.lashAdhesive}
                           </p>
                         )}
                       </div>
@@ -326,7 +326,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                             </span>
                           )}
                           {note.skinType && (
-                            <span className="px-2 py-0.5 rounded-md bg-white border border-rose-200 font-medium text-zinc-700">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-rose-200 font-medium text-[#5A524C]">
                               Piel: {note.skinType}
                             </span>
                           )}
@@ -337,7 +337,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                           )}
                         </div>
                         {note.makeupLipTone && (
-                          <p className="text-[11px] text-zinc-600 pt-0.5">
+                          <p className="text-[11px] text-[#5A524C] pt-0.5">
                             <span className="font-semibold text-rose-900">Labial:</span> {note.makeupLipTone}
                           </p>
                         )}
@@ -358,7 +358,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                             </span>
                           )}
                           {note.nailShape && (
-                            <span className="px-2 py-0.5 rounded-md bg-white border border-purple-200 font-medium text-zinc-700">
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-purple-200 font-medium text-[#5A524C]">
                               {note.nailShape}
                             </span>
                           )}
@@ -373,11 +373,11 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
 
                     {/* Brow / Hair */}
                     {note.browOrHairPigment && (
-                      <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 text-xs">
-                        <span className="font-bold text-zinc-800 text-[11px] block mb-0.5">
+                      <div className="bg-[#FAF6EE] border border-[#D9CBB4] rounded-xl p-2.5 text-xs">
+                        <span className="font-bold text-[#11100E] text-[11px] block mb-0.5">
                           ✨ Cejas / Cabello / Fórmulas:
                         </span>
-                        <p className="text-zinc-700 font-medium">{note.browOrHairPigment}</p>
+                        <p className="text-[#5A524C] font-medium">{note.browOrHairPigment}</p>
                       </div>
                     )}
 
@@ -389,18 +389,18 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                           <span className="font-bold text-[#11100E] text-[11px] block">
                             Preferencias de atención:
                           </span>
-                          <p className="text-zinc-700 font-medium">{note.personalPreferences}</p>
+                          <p className="text-[#5A524C] font-medium">{note.personalPreferences}</p>
                         </div>
                       </div>
                     )}
 
                     {/* General evolution notes */}
                     {note.generalNotes && (
-                      <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-2.5 text-xs">
-                        <span className="font-semibold text-zinc-600 text-[11px] block mb-0.5">
+                      <div className="bg-[#FAF6EE] border border-[#D9CBB4] rounded-xl p-2.5 text-xs">
+                        <span className="font-semibold text-[#5A524C] text-[11px] block mb-0.5">
                           Historial & Notas libres:
                         </span>
-                        <p className="text-zinc-800 italic">{note.generalNotes}</p>
+                        <p className="text-[#11100E] italic">{note.generalNotes}</p>
                       </div>
                     )}
 
@@ -410,7 +410,7 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                         {note.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-semibold border border-zinc-200"
+                            className="text-[10px] px-2 py-0.5 rounded-full bg-[#F2E9DA] text-[#5A524C] font-semibold border border-[#D9CBB4]"
                           >
                             #{tag}
                           </span>
@@ -421,8 +421,8 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                 </div>
 
                 {/* Bottom Actions Bar */}
-                <div className="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
-                  <div className="text-[11px] text-zinc-400 flex items-center gap-1">
+                <div className="pt-3 border-t border-[#E4D8C4] flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-[11px] text-[#7A7169] flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     <span>{note.lastUpdated ? `${t.lastUpdateLabel}: ${note.lastUpdated}` : ''}</span>
                   </div>
@@ -431,10 +431,10 @@ export const ClientTechnicalNotesSection: React.FC<ClientTechnicalNotesSectionPr
                     {onFilterAgendaByClient && (
                       <button
                         onClick={() => onFilterAgendaByClient(note.clientPhone || note.clientName)}
-                        className="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold flex items-center gap-1 transition-colors"
+                        className="px-2.5 py-1.5 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] text-[#5A524C] text-xs font-semibold flex items-center gap-1 transition-colors"
                         title={t.viewClientAppointmentsBtn}
                       >
-                        <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                        <Calendar className="w-3.5 h-3.5 text-[#7A7169]" />
                         <span className="hidden sm:inline">Citas</span>
                       </button>
                     )}

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { BeautyProProfile, AppLanguage, BookingNotification } from '../types';
+import { BeautyProProfile, AppLanguage, BookingNotification, ProTab } from '../types';
 import {
   Eye,
   Bell,
@@ -25,6 +25,8 @@ interface ProHeaderProps {
   onPreviewClientView: () => void;
   lang: AppLanguage;
   onChangeLang: (l: AppLanguage) => void;
+  currentTab?: ProTab;
+  onSelectTab?: (tab: ProTab) => void;
   notifications?: BookingNotification[];
   unreadNotificationsCount?: number;
   notificationPermission?: 'granted' | 'denied' | 'default' | 'unsupported';
@@ -50,6 +52,8 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
   onPreviewClientView,
   lang,
   onChangeLang,
+  currentTab,
+  onSelectTab,
   notifications = [],
   unreadNotificationsCount = 0,
   notificationPermission = 'default',
@@ -67,7 +71,6 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const langDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
@@ -86,50 +89,43 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
 
   const currentLangObj = LANGUAGES.find((l) => l.code === lang) || LANGUAGES[0];
 
+  const navItems: { id: ProTab; label: string; badge?: number }[] = [
+    { id: 'agenda', label: t.navAgenda, badge: todayCount > 0 ? todayCount : undefined },
+    { id: 'services', label: t.navServices },
+    { id: 'alerts', label: t.navAlerts, badge: pendingAlertsCount > 0 ? pendingAlertsCount : undefined },
+    {
+      id: 'social_profile',
+      label: lang === 'pt' ? 'Meu Estúdio' : lang === 'es' ? 'Mi Estudio' : 'My Studio'
+    }
+  ];
+
   return (
-    <header className="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E4D8C4] px-3 sm:px-6 py-2 sm:py-3 shadow-xs">
-      <div className="max-w-6xl mx-auto flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-        {/* ============================================================== */}
-        {/* ROW 1 (Mobile) / LEFT IDENTITY (Desktop)                        */}
-        {/* ============================================================== */}
-        <div className="flex items-center justify-between gap-2 min-w-0 sm:flex-1">
-          {/* Professional Brand Identity */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-            {/* Avatar with luxury gold gradient ring */}
-            <div className="relative shrink-0">
-              <div className="w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl p-0.5 bg-gradient-to-tr from-[#C9A24D] via-[#E6C280] to-[#9A7222] shadow-2xs sm:shadow-xs">
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.name}
-                  className="w-full h-full rounded-[9px] sm:rounded-[10px] object-cover bg-zinc-100"
-                />
-              </div>
-              <span
-                className="absolute -bottom-0.5 -right-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 bg-emerald-500 border-2 border-white rounded-full shadow-2xs"
-                title="Online"
+    <header className="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E4D8C4]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        {/* Brand Identity (Editorial, non-social) */}
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 border border-[#C9A24D] bg-[#F2E9DA] overflow-hidden shrink-0">
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                className="w-full h-full object-cover"
               />
             </div>
-
-            {/* Name, PRO Badge & Business Subtitle */}
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="font-serif font-bold text-sm sm:text-base text-[#11100E] truncate tracking-tight">
-                  {profile.name}
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 bg-[#9A7222]/10 text-[#9A7222] rounded-md border border-[#9A7222]/20 shrink-0 leading-none">
-                  PRO
-                </span>
-              </div>
-              <p className="text-[11px] sm:text-xs text-[#7A7169] truncate leading-tight mt-0.5 font-medium hidden sm:block">
-                {profile.businessName}
-              </p>
+            <div className="min-w-0">
+              <span className="font-serif font-semibold text-base sm:text-xl text-[#11100E] truncate block leading-tight tracking-tight">
+                {profile.businessName || profile.name}
+              </span>
+              <span className="block text-[10px] tracking-[0.22em] uppercase text-[#8C827A] font-sans font-medium truncate">
+                {lang === 'pt' ? 'Painel do Estúdio · PRO' : lang === 'es' ? 'Panel del Estudio · PRO' : 'Studio Panel · PRO'}
+              </span>
             </div>
           </div>
 
-          {/* Mobile-Only CTA: Quick Catalog Preview Button */}
+          {/* Mobile Quick Catalog Preview */}
           <button
             onClick={onPreviewClientView}
-            className="btn-tactile sm:hidden h-8 px-3 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-xs shrink-0"
+            className="btn-tactile sm:hidden h-8 px-3 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-[11px] font-semibold uppercase tracking-[0.14em] flex items-center gap-1.5 shrink-0"
             title={t.previewClientBtn}
           >
             <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -137,46 +133,71 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
           </button>
         </div>
 
-        {/* ============================================================== */}
-        {/* ROW 2 (Mobile Sub-bar) / RIGHT ACTIONS (Desktop Unified Bar)    */}
-        {/* ============================================================== */}
+        {/* Desktop Editorial Navigation Links */}
+        {onSelectTab && (
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8 h-full">
+            {navItems.map((item) => {
+              const isActive =
+                currentTab === item.id ||
+                (item.id === 'social_profile' && currentTab === 'share');
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTab(item.id)}
+                  className={`btn-tactile h-full inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.16em] uppercase border-b-2 transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'border-[#9A7222] text-[#9A7222]'
+                      : 'border-transparent text-[#5A524C] hover:text-[#11100E]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
+                    <span className="tabular-nums px-1.5 py-0.5 bg-[#11100E] text-[#E6C280] text-[10px] font-bold leading-none">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* Right Action Tools */}
         <div className="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t border-[#E4D8C4] sm:border-t-0 shrink-0">
-          {/* Mobile-Only Business Name on Row 2 */}
           <div className="flex items-center gap-1.5 text-[11px] text-[#7A7169] min-w-0 flex-1 sm:hidden">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-            <span className="truncate font-medium">{profile.businessName}</span>
+            <span className="truncate font-medium uppercase tracking-[0.14em] text-[10px]">
+              {profile.name}
+            </span>
           </div>
 
-          {/* Action Tools Cluster: AI Assistant, Tutorial, Bell, Language & Desktop CTA */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
-            {/* 0. AI Assistant Button */}
             {onOpenAiAssistant && (
               <button
                 onClick={onOpenAiAssistant}
-                className="btn-tactile h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#9A7222] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs shrink-0"
+                className="btn-tactile h-8 sm:h-9 px-2.5 sm:px-3 rounded-none bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#9A7222] text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center gap-1.5 shrink-0"
                 title={lang === 'pt' ? 'Assistente IA para responder clientes' : 'Asistente IA para responder clientas'}
                 aria-label="Asistente IA"
               >
-                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] shrink-0" />
-                <span className="hidden xs:inline">{lang === 'pt' ? 'Assistente IA' : 'Asistente IA'}</span>
-                <span className="xs:hidden">IA</span>
+                <Sparkles className="w-3.5 h-3.5 text-[#9A7222] shrink-0" />
+                <span className="hidden xl:inline">{lang === 'pt' ? 'Assistente IA' : 'Asistente IA'}</span>
+                <span className="xl:hidden">IA</span>
               </button>
             )}
 
-            {/* 1. Tutorial Button */}
             {onOpenTutorial && (
               <button
                 onClick={() => onOpenTutorial('pro')}
-                className="btn-tactile h-8 sm:h-10 px-2 sm:px-3 rounded-xl bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#11100E] text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs shrink-0"
+                className="btn-tactile h-8 sm:h-9 px-2.5 rounded-none bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#11100E] text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center gap-1.5 shrink-0"
                 title={t.tutorialTitle || 'Guía y Tutoriales'}
                 aria-label="Tutorial"
               >
-                <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] shrink-0" />
-                <span>{t.tutorialBtn || 'Tutorial'}</span>
+                <BookOpen className="w-3.5 h-3.5 text-[#9A7222] shrink-0" />
+                <span className="hidden lg:inline">{t.tutorialBtn || 'Tutorial'}</span>
               </button>
             )}
 
-            {/* 2. Notification Bell Dropdown */}
+            {/* Notification Bell Dropdown */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => {
@@ -185,48 +206,44 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                     onMarkAllNotificationsRead();
                   }
                 }}
-                className={`relative h-8 w-8 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl transition-all border shrink-0 ${
+                className={`relative h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center rounded-none transition-colors border shrink-0 ${
                   unreadNotificationsCount > 0
-                    ? 'bg-[#9A7222]/10 hover:bg-[#9A7222]/20 border-[#9A7222]/30 text-[#9A7222] shadow-2xs'
-                    : 'bg-[#F2E9DA] hover:bg-[#E4D8C4] border-[#D9CBB4] text-[#7A7169]'
+                    ? 'bg-[#F2E9DA] border-[#9A7222] text-[#9A7222]'
+                    : 'bg-[#F2E9DA] hover:bg-[#E4D8C4] border-[#D9CBB4] text-[#5A524C]'
                 }`}
                 title={t.notifCenterTitle || 'Notificaciones de Reservas'}
                 aria-label="Notificaciones"
               >
                 {unreadNotificationsCount > 0 ? (
-                  <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222] animate-wiggle" />
+                  <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A7222]" />
                 ) : (
-                  <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#7A7169]" />
+                  <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#5A524C]" />
                 )}
                 {unreadNotificationsCount > 0 && (
-                  <span className="tabular-nums absolute -top-1 -right-1 min-w-[16px] h-4 sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#11100E] text-[#E6C280] text-[9px] sm:text-[10px] font-bold flex items-center justify-center shadow-xs border-2 border-[#FAF6EE]">
+                  <span className="tabular-nums absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 bg-[#11100E] text-[#E6C280] text-[9px] font-bold flex items-center justify-center border border-[#C9A24D]">
                     {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
                   </span>
                 )}
               </button>
 
-              {/* Notification Menu Popover & Mobile Backdrop */}
               {showNotifMenu && (
                 <>
-                  {/* Backdrop for mobile */}
                   <div
-                    className="fixed inset-0 bg-zinc-950/30 backdrop-blur-xs z-40 sm:hidden animate-in fade-in duration-150"
+                    className="fixed inset-0 bg-[#11100E]/35 backdrop-blur-xs z-40 sm:hidden"
                     onClick={() => setShowNotifMenu(false)}
                   />
 
-                  {/* Notification Container: Fixed sheet on mobile (inset-x-3), Absolute dropdown on desktop */}
-                  <div className="modal-enter fixed inset-x-3 top-20 sm:top-full sm:absolute sm:right-0 sm:inset-x-auto sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 bg-[#FAF6EE] border border-[#D9CBB4] rounded-2xl shadow-2xl p-3.5 z-50 flex flex-col max-h-[80vh] sm:max-h-[520px]">
-                    {/* Popover Header */}
-                    <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-100 shrink-0">
+                  <div className="modal-enter fixed inset-x-3 top-20 sm:top-full sm:absolute sm:right-0 sm:inset-x-auto sm:mt-2 w-auto sm:w-96 max-w-md mx-auto sm:mx-0 bg-[#FAF6EE] border border-[#D9CBB4] shadow-2xl p-4 z-50 flex flex-col max-h-[80vh] sm:max-h-[520px]">
+                    <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-[#E4D8C4] shrink-0">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+                        <div className="w-6 h-6 bg-[#F2E9DA] border border-[#D9CBB4] text-[#9A7222] flex items-center justify-center">
                           <Bell className="w-3.5 h-3.5" />
                         </div>
-                        <span className="font-bold text-xs text-zinc-900">
+                        <span className="font-serif font-bold text-sm text-[#11100E]">
                           {t.notifCenterTitle || 'Notificaciones de Reservas'}
                         </span>
                         {notifications.length > 0 && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 font-bold border border-amber-300">
+                          <span className="tabular-nums text-[10px] px-1.5 py-0.5 bg-[#F2E9DA] text-[#9A7222] font-bold border border-[#D9CBB4]">
                             {notifications.length}
                           </span>
                         )}
@@ -236,14 +253,14 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                         {notifications.length > 0 && onMarkAllNotificationsRead && (
                           <button
                             onClick={onMarkAllNotificationsRead}
-                            className="text-[11px] text-amber-700 hover:text-amber-800 font-semibold"
+                            className="text-[11px] text-[#9A7222] hover:text-[#7D5B18] font-semibold uppercase tracking-wider"
                           >
                             {t.notifMarkAllRead || 'Marcar leídas'}
                           </button>
                         )}
                         <button
                           onClick={() => setShowNotifMenu(false)}
-                          className="p-1 rounded-lg hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700 transition-colors"
+                          className="p-1 hover:bg-[#F2E9DA] text-[#7A7169] hover:text-[#11100E] transition-colors"
                           title="Cerrar"
                           aria-label="Cerrar notificaciones"
                         >
@@ -252,26 +269,25 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                       </div>
                     </div>
 
-                    {/* Browser Notification Status & Permission Banner */}
-                    <div className="bg-gradient-to-br from-zinc-50 to-amber-50/40 border border-amber-200/80 rounded-xl p-2.5 mb-2.5 shrink-0">
+                    <div className="bg-[#F2E9DA] border border-[#D9CBB4] p-3 mb-3 shrink-0">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           {notificationPermission === 'granted' ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                           ) : notificationPermission === 'denied' ? (
-                            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                           ) : (
-                            <Bell className="w-4 h-4 text-amber-600 shrink-0" />
+                            <Bell className="w-4 h-4 text-[#9A7222] shrink-0" />
                           )}
                           <div className="min-w-0">
-                            <span className="text-[11px] font-bold text-zinc-900 block truncate leading-tight">
+                            <span className="text-[11px] font-bold text-[#11100E] block truncate leading-tight">
                               {notificationPermission === 'granted'
                                 ? (t.notifEnabled || 'Notificaciones Activas')
                                 : notificationPermission === 'denied'
                                 ? (t.notifBlocked || 'Notificaciones Bloqueadas')
                                 : (t.notifEnableBtn || 'Activar Alertas Web')}
                             </span>
-                            <span className="text-[10px] text-zinc-500 block truncate leading-tight mt-0.5">
+                            <span className="text-[10px] text-[#5A524C] block truncate leading-tight mt-0.5">
                               {notificationPermission === 'granted'
                                 ? (lang === 'es'
                                     ? 'Avisos sonoros y emergentes al recibir citas'
@@ -296,7 +312,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                         {notificationPermission === 'granted' && onTestNotification && (
                           <button
                             onClick={onTestNotification}
-                            className="px-2 py-1 bg-amber-400 hover:bg-amber-500 text-zinc-950 text-[10px] font-bold rounded-lg shrink-0 flex items-center gap-1 shadow-2xs transition-colors"
+                            className="px-2.5 py-1 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-[10px] font-bold uppercase tracking-wider shrink-0 flex items-center gap-1"
                             title="Probar sonido y notificación"
                           >
                             <Volume2 className="w-3 h-3" />
@@ -307,7 +323,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                         {notificationPermission === 'default' && onRequestNotificationPermission && (
                           <button
                             onClick={onRequestNotificationPermission}
-                            className="px-2.5 py-1 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-zinc-950 text-[10px] font-bold rounded-lg shrink-0 shadow-2xs transition-colors"
+                            className="px-2.5 py-1 bg-[#9A7222] hover:bg-[#7D5B18] text-white text-[10px] font-bold uppercase tracking-wider shrink-0"
                           >
                             {lang === 'es' ? 'Permitir' : lang === 'en' ? 'Allow' : 'Permitir'}
                           </button>
@@ -315,15 +331,14 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                       </div>
                     </div>
 
-                    {/* Notifications List (Scrollable) */}
                     <div className="overflow-y-auto space-y-2 pr-1 flex-1 min-h-0">
                       {notifications.length === 0 ? (
                         <div className="py-7 text-center">
-                          <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-1.5 opacity-60" />
-                          <p className="text-xs font-semibold text-zinc-700">
+                          <Sparkles className="w-7 h-7 text-[#C9A24D] mx-auto mb-1.5 opacity-70" />
+                          <p className="text-xs font-semibold text-[#11100E]">
                             {t.notifEmpty || 'No hay citas nuevas por el momento'}
                           </p>
-                          <p className="text-[10px] text-zinc-500 mt-0.5">
+                          <p className="text-[10px] text-[#7A7169] mt-0.5">
                             {lang === 'es'
                               ? 'Las reservas de tus clientas aparecerán aquí al instante.'
                               : lang === 'en'
@@ -343,36 +358,33 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                           return (
                             <div
                               key={notif.id}
-                              className={`p-2.5 rounded-xl border text-left transition-all ${
+                              className={`p-3 border text-left transition-colors ${
                                 !notif.read
-                                  ? 'bg-amber-50/70 border-amber-200/90 shadow-2xs'
-                                  : 'bg-zinc-50/90 hover:bg-zinc-100/60 border-zinc-200/80'
+                                  ? 'bg-[#F2E9DA] border-[#9A7222]/50'
+                                  : 'bg-white hover:bg-[#F2E9DA]/50 border-[#D9CBB4]'
                               }`}
                             >
                               <div className="flex items-start justify-between gap-1.5 mb-1">
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-200 to-amber-300 text-amber-950 font-bold text-[10px] flex items-center justify-center shrink-0">
-                                    {notif.clientName.charAt(0).toUpperCase()}
-                                  </div>
-                                  <span className="text-xs font-bold text-zinc-900 truncate">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="text-xs font-bold text-[#11100E] truncate">
                                     {notif.clientName}
                                   </span>
                                   {!notif.read && (
-                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#9A7222] shrink-0" />
                                   )}
                                 </div>
-                                <span className="text-[10px] font-mono font-bold text-amber-800 shrink-0 bg-amber-100/70 px-1.5 py-0.5 rounded border border-amber-200">
+                                <span className="tabular-nums text-[10px] font-bold text-[#9A7222] shrink-0 bg-[#FAF6EE] px-1.5 py-0.5 border border-[#D9CBB4]">
                                   {formatPrice(notif.price, notif.currency, lang)}
                                 </span>
                               </div>
 
-                              <p className="text-[11px] text-zinc-800 font-semibold truncate mb-1 pl-6.5">
+                              <p className="text-[11px] text-[#5A524C] font-medium truncate mb-1.5">
                                 {notif.serviceName}
                               </p>
 
-                              <div className="flex items-center justify-between text-[10px] text-zinc-500 pt-1.5 border-t border-zinc-200/60">
-                                <span className="font-medium">
-                                  📅 {notif.date} • {notif.time}hs
+                              <div className="flex items-center justify-between text-[10px] text-[#7A7169] pt-1.5 border-t border-[#E4D8C4]">
+                                <span className="tabular-nums font-medium">
+                                  {notif.date} · {notif.time}h
                                 </span>
 
                                 <div className="flex items-center gap-1.5">
@@ -382,7 +394,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                                         onViewAppointment(notif.appointmentId);
                                         setShowNotifMenu(false);
                                       }}
-                                      className="px-2 py-0.5 rounded-md bg-zinc-200/80 hover:bg-zinc-300 text-zinc-900 text-[10px] font-bold transition-colors"
+                                      className="px-2 py-0.5 bg-[#11100E] hover:bg-[#292622] text-[#E6C280] text-[10px] font-bold uppercase tracking-wider"
                                     >
                                       {t.notifViewInAgenda || 'Ver'}
                                     </button>
@@ -392,7 +404,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                                       href={clientWa}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="px-2 py-0.5 rounded-md bg-emerald-100/80 hover:bg-emerald-200 text-emerald-800 text-[10px] font-bold transition-colors flex items-center gap-1 border border-emerald-300/60"
+                                      className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1 border border-emerald-200"
                                       title="WhatsApp"
                                     >
                                       <MessageSquare className="w-2.5 h-2.5" />
@@ -407,9 +419,8 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                       )}
                     </div>
 
-                    {/* Popover Footer */}
                     {notifications.length > 0 && (
-                      <div className="pt-2 mt-2 border-t border-zinc-100 flex items-center justify-between text-[11px] text-zinc-500 shrink-0">
+                      <div className="pt-2.5 mt-2.5 border-t border-[#E4D8C4] flex items-center justify-between text-[11px] text-[#7A7169] shrink-0">
                         <span>
                           {unreadNotificationsCount > 0
                             ? `${unreadNotificationsCount} ${lang === 'pt' ? 'não lidas' : 'sin leer'}`
@@ -417,7 +428,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                         </span>
                         <button
                           onClick={() => setShowNotifMenu(false)}
-                          className="font-bold text-amber-700 hover:text-amber-800 transition-colors"
+                          className="font-bold text-[#9A7222] hover:text-[#7D5B18] uppercase tracking-wider text-[10px]"
                         >
                           {lang === 'pt' ? 'Fechar' : lang === 'en' ? 'Close' : 'Cerrar'}
                         </button>
@@ -428,27 +439,27 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
               )}
             </div>
 
-            {/* 3. Compact Language Selector Dropdown */}
+            {/* Language Selector Dropdown */}
             <div className="relative" ref={langDropdownRef}>
               <button
                 onClick={() => setShowLangMenu((prev) => !prev)}
-                className="h-8 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 border border-zinc-200/90 text-zinc-800 text-xs font-semibold flex items-center gap-1 transition-all shadow-2xs active:scale-95 shrink-0"
+                className="btn-tactile h-8 sm:h-9 px-2 sm:px-2.5 rounded-none bg-[#F2E9DA] hover:bg-[#E4D8C4] border border-[#D9CBB4] text-[#11100E] text-xs font-semibold flex items-center gap-1 shrink-0"
                 title="Cambiar idioma / Idioma"
                 aria-label="Idioma"
               >
                 <span className="text-xs sm:text-sm leading-none">{currentLangObj.flag}</span>
-                <span className="text-[11px] font-bold text-zinc-700 hidden sm:inline">
+                <span className="text-[11px] font-bold text-[#5A524C] hidden sm:inline">
                   {currentLangObj.short}
                 </span>
                 <ChevronDown
-                  className={`w-3 h-3 text-zinc-500 transition-transform ${
+                  className={`w-3 h-3 text-[#7A7169] transition-transform ${
                     showLangMenu ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {showLangMenu && (
-                <div className="absolute right-0 mt-2 w-36 bg-white border border-zinc-200 rounded-xl shadow-xl py-1 z-50 animate-in fade-in slide-in-from-top-1">
+                <div className="absolute right-0 mt-2 w-36 bg-[#FAF6EE] border border-[#D9CBB4] shadow-xl py-1 z-50">
                   {LANGUAGES.map((item) => (
                     <button
                       key={item.code}
@@ -458,8 +469,8 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                       }}
                       className={`w-full px-3 py-2 text-xs font-medium flex items-center justify-between text-left transition-colors ${
                         lang === item.code
-                          ? 'bg-amber-50 font-bold text-amber-900'
-                          : 'text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-[#F2E9DA] font-bold text-[#9A7222]'
+                          : 'text-[#5A524C] hover:bg-[#F2E9DA]/60 hover:text-[#11100E]'
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -467,7 +478,7 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
                         <span>{item.label}</span>
                       </span>
                       {lang === item.code && (
-                        <Check className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[#9A7222] shrink-0" />
                       )}
                     </button>
                   ))}
@@ -475,25 +486,25 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
               )}
             </div>
 
-            {/* 4. Desktop-Only CTA Button */}
+            {/* Desktop Catalog Preview CTA */}
             <button
               onClick={onPreviewClientView}
-              className="hidden sm:flex h-10 px-5 rounded-none bg-[#9A7222] hover:bg-[#7D5B18] text-white text-xs font-semibold uppercase tracking-[0.15em] items-center gap-2 shadow-sm transition-all active:scale-95 shrink-0"
+              className="btn-tactile hidden sm:flex h-9 px-4 rounded-none bg-[#11100E] hover:bg-[#292622] text-[#E6C280] border border-[#C9A24D]/45 text-[11px] font-semibold uppercase tracking-[0.15em] items-center gap-2 shrink-0"
               title={t.previewClientBtn}
             >
               <Eye className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden md:inline">{t.previewClientBtn}</span>
-              <span className="inline md:hidden">
+              <span className="hidden lg:inline">{t.previewClientBtn}</span>
+              <span className="inline lg:hidden">
                 {lang === 'pt' ? 'Catálogo' : lang === 'es' ? 'Catálogo' : 'Catalog'}
               </span>
             </button>
 
-            {/* 5. Logout Button */}
+            {/* Logout Button */}
             {onLogout && (
               <button
                 type="button"
                 onClick={onLogout}
-                className="btn-tactile h-8 w-8 sm:h-10 sm:w-10 rounded-xl bg-[#F2E9DA] hover:bg-rose-50 border border-[#D9CBB4] hover:border-rose-300 text-[#5A524C] hover:text-rose-700 flex items-center justify-center shrink-0"
+                className="btn-tactile h-8 w-8 sm:h-9 sm:w-9 rounded-none bg-[#F2E9DA] hover:bg-rose-50 border border-[#D9CBB4] hover:border-rose-300 text-[#5A524C] hover:text-rose-700 flex items-center justify-center shrink-0"
                 title={lang === 'pt' ? 'Sair do painel' : lang === 'es' ? 'Cerrar sesión' : 'Log out'}
                 aria-label={lang === 'pt' ? 'Sair do painel' : lang === 'es' ? 'Cerrar sesión' : 'Log out'}
               >
@@ -506,5 +517,3 @@ export const ProHeader: React.FC<ProHeaderProps> = ({
     </header>
   );
 };
-
-
